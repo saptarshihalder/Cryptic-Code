@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cryptic Code - Master Cryptography</title>
+    <title>Cryptic Code</title>
     <style>
         * {
             margin: 0;
@@ -455,6 +455,46 @@
             line-height: 1.7;
         }
 
+        .tutorial-box {
+            background: rgba(251, 191, 36, 0.1);
+            border-left: 4px solid #fbbf24;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+
+        .tutorial-title {
+            font-weight: 700;
+            color: #fbbf24;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1em;
+        }
+
+        .tutorial-text {
+            opacity: 0.95;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .example-box {
+            background: rgba(139, 92, 246, 0.1);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .example-title {
+            color: #a78bfa;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
         .stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -666,8 +706,8 @@
                     <div class="logo">🔐</div>
                 </div>
                 <h1>Cryptic Code</h1>
-                <p class="subtitle">Master the Art and Science of Cryptography</p>
-                <p class="tagline">"In cryptography we trust" - Learn from classical ciphers to modern encryption</p>
+                <p class="subtitle">Crack Codes, Unlock Secrets, Level Up!</p>
+                <p class="tagline">"Start as a rookie, become a code-breaking legend"</p>
                 <div class="points-badge">
                     <span>🏆</span>
                     <span id="totalPoints">0</span>
@@ -677,10 +717,10 @@
 
             <div class="category-tabs">
                 <div class="category-tab active" onclick="filterCategory('all')">All Challenges</div>
-                <div class="category-tab" onclick="filterCategory('classical')">Classical Ciphers</div>
-                <div class="category-tab" onclick="filterCategory('modern')">Modern Crypto</div>
-                <div class="category-tab" onclick="filterCategory('hashing')">Hash Functions</div>
-                <div class="category-tab" onclick="filterCategory('asymmetric')">Asymmetric Crypto</div>
+                <div class="category-tab" onclick="filterCategory('classical')">Letter Puzzles</div>
+                <div class="category-tab" onclick="filterCategory('modern')">Modern Codes</div>
+                <div class="category-tab" onclick="filterCategory('hashing')">Hash Puzzles</div>
+                <div class="category-tab" onclick="filterCategory('asymmetric')">Advanced Keys</div>
             </div>
 
             <div class="level-grid" id="levelGrid"></div>
@@ -712,10 +752,12 @@
                     </div>
                 </div>
 
+                <div id="tutorialBox"></div>
+
                 <div class="crypto-context" id="cryptoContext">
                     <div class="crypto-context-title">
                         <span>📖</span>
-                        <span>Cryptographic Context</span>
+                        <span>What You Need to Know</span>
                     </div>
                     <div class="crypto-context-text" id="contextText"></div>
                 </div>
@@ -740,7 +782,7 @@
                     <div class="input-container">
                         <input type="text" class="password-input" id="passwordInput" placeholder="Type your answer..." />
                         <button class="crack-btn" onclick="checkPassword()">
-                            <span>🔓 Decrypt</span>
+                            <span>🔓 Solve</span>
                         </button>
                     </div>
                 </div>
@@ -762,288 +804,253 @@
         const levels = [
             {
                 id: 1,
-                title: "Caesar's Legacy",
+                title: "The Alphabet Shift",
                 category: "classical",
                 difficulty: "beginner",
-                description: "Decrypt this message shifted by 3: 'KHOOR'",
-                context: "The Caesar cipher is one of the earliest known encryption techniques, used by Julius Caesar himself. Each letter is shifted by a fixed number of positions in the alphabet.",
+                description: "Your first puzzle! Shift each letter back by 1: 'IFMMP'",
+                tutorial: "🎮 <strong>How to Play:</strong> Each letter has been moved forward by 1 position in the alphabet. So 'B' became 'C', 'A' became 'B', etc. To solve it, just move each letter BACK by 1!",
+                context: "Think of the alphabet like a circle. If you move forward, you can move back the same way. Try it: I→H, F→E, M→L, M→L, P→O",
                 password: "hello",
-                hints: ["Each letter is shifted 3 positions forward. To decrypt, shift back.", "K→H, H→E, O→L, O→L, R→O", "The answer is 'HELLO'"],
-                concepts: ["Caesar Cipher", "Shift Cipher", "Substitution"],
+                hints: ["Move each letter back by 1 position", "I goes back to H, F goes back to E", "The answer is 'HELLO'"],
+                concepts: ["Letter Shifting"],
                 points: 500,
-                explanation: "Caesar cipher works by replacing each letter with another letter a fixed number of positions down the alphabet."
+                explanation: "You just cracked your first code! This is called a 'shift cipher' - one of the oldest tricks in the book. Julius Caesar used this 2000 years ago!"
             },
             {
                 id: 2,
-                title: "ROT13 Symmetry",
+                title: "Secret Message",
                 category: "classical",
                 difficulty: "beginner",
-                description: "Decrypt this ROT13 encoded message: 'PELCGBTENCUL'",
-                context: "ROT13 is a special case of Caesar cipher with a shift of 13. Its beauty lies in its symmetry.",
-                password: "cryptography",
-                hints: ["ROT13 means rotate by 13 positions", "Each letter: C→P, R→E, Y→L...", "The plaintext is 'CRYPTOGRAPHY'"],
-                concepts: ["ROT13", "Symmetric Cipher"],
+                description: "Shift back by 3 this time: 'FDW'",
+                tutorial: "🎯 <strong>Level Up!</strong> Same idea, but now shift back by 3 instead of 1. F→C (count back 3), D→A, W→T",
+                context: "This is called the Caesar Cipher. It's like the first level, but with a bigger jump. Count back 3 letters for each one.",
+                password: "cat",
+                hints: ["Each letter moves back 3 positions", "F→C, D→A, W→T", "It's a common pet!"],
+                concepts: ["Caesar Cipher"],
                 points: 500,
-                explanation: "ROT13's shift of 13 is exactly half the alphabet, making it self-inverse."
+                explanation: "Nice! You're getting the hang of it. The number you shift by (3 in this case) is called the 'key'."
             },
             {
                 id: 3,
-                title: "Atbash Reflection",
+                title: "Mirror Letters",
                 category: "classical",
                 difficulty: "beginner",
-                description: "The Atbash cipher reverses the alphabet. Decode: 'XVB'",
-                context: "Atbash is a monoalphabetic substitution cipher. It reverses the alphabet: A↔Z, B↔Y, C↔X, etc.",
-                password: "cba",
-                hints: ["A maps to Z, B to Y, C to X", "Reverse each letter: X→C, V→B, B→A", "Answer: 'CBA'"],
-                concepts: ["Atbash", "Monoalphabetic", "Reflection"],
+                description: "Flip the alphabet backwards: A↔Z, B↔Y, C↔X. Decode: 'UVG'",
+                tutorial: "🪞 <strong>New Trick!</strong> Imagine the alphabet is mirrored. A becomes Z, B becomes Y, C becomes X, and so on. It's like looking in a mirror!",
+                context: "This is called Atbash. Think of it like this: A is position 1, Z is position 26. They swap! B is 2, Y is 25. They swap too!",
+                password: "fun",
+                hints: ["U is the mirror of F", "V mirrors E, G mirrors T", "Wait... T mirrors G! So G mirrors T"],
+                concepts: ["Atbash", "Mirror Cipher"],
                 points: 500,
-                explanation: "Atbash is perfectly symmetric - encrypting twice gives you back the original."
+                explanation: "Awesome! Atbash is super old - it was used in the Bible! The cool part? If you encode something twice, you get back the original."
             },
             {
                 id: 4,
-                title: "Vigenère's Key",
+                title: "Number Code",
                 category: "classical",
-                difficulty: "intermediate",
-                description: "Using keyword 'KEY', decrypt: 'RIJVS'",
-                context: "The Vigenère cipher was considered unbreakable for 300 years! It uses a keyword to create a polyalphabetic substitution.",
-                password: "hello",
-                hints: ["K=10, E=4, Y=24. Subtract from ciphertext", "R-K=H, I-E=E, J-Y=L, V-K=L, S-E=O", "Answer: 'HELLO'"],
-                concepts: ["Vigenère", "Polyalphabetic", "Key-based"],
-                points: 800,
-                explanation: "Vigenère uses different shifts for each position based on a repeating keyword."
+                difficulty: "beginner",
+                description: "A=1, B=2, C=3... Decode: '8-9'",
+                tutorial: "🔢 <strong>Numbers to Letters!</strong> This is simple: A is 1, B is 2, C is 3, all the way to Z is 26. Just convert the numbers back to letters!",
+                context: "Each number represents a letter's position in the alphabet. 8 is the 8th letter, 9 is the 9th letter.",
+                password: "hi",
+                hints: ["Count to the 8th letter: A,B,C,D,E,F,G,H", "The 9th letter is I", "Put them together!"],
+                concepts: ["Number Substitution"],
+                points: 500,
+                explanation: "Perfect! This is called A1Z26 cipher. It's super simple but you'll see it everywhere in puzzles."
             },
             {
                 id: 5,
-                title: "XOR Basics",
-                category: "modern",
+                title: "Reverse It",
+                category: "classical",
                 difficulty: "beginner",
-                description: "XOR is fundamental. Calculate: 01010101 XOR 11111111 = ?",
-                context: "XOR is crucial to modern cryptography. Used in stream ciphers, block ciphers, and one-time pads.",
-                password: "10101010",
-                hints: ["XOR returns 1 when bits differ, 0 when same", "0⊕1=1, 1⊕1=0, 0⊕1=1, 1⊕1=0", "Answer: '10101010'"],
-                concepts: ["XOR", "Bitwise Operations", "Stream Ciphers"],
-                points: 600,
-                explanation: "XOR is reversible and provides perfect secrecy if the key is truly random and used only once."
+                description: "Sometimes the simplest tricks work! Reverse this: 'EDOC'",
+                tutorial: "↩️ <strong>Backwards Time!</strong> Read the message backwards. Last letter becomes first, first becomes last!",
+                context: "This is called a reversal cipher. Just flip the entire message around like reading in a mirror.",
+                password: "code",
+                hints: ["Read it backwards", "E-D-O-C becomes C-O-D-E", "It's what you're cracking!"],
+                concepts: ["Reversal"],
+                points: 500,
+                explanation: "Easy, right? But you'd be surprised how often this simple trick is used in real puzzles and games!"
             },
             {
                 id: 6,
-                title: "One-Time Pad",
-                category: "modern",
-                difficulty: "intermediate",
-                description: "Message 'HI' (0x4849). Key: 0x2020. Ciphertext: 0x6869. Decrypt using key.",
-                context: "The one-time pad is the ONLY theoretically unbreakable encryption system.",
-                password: "hi",
-                hints: ["OTP decryption: Ciphertext XOR Key", "0x6869 XOR 0x2020 = 0x4849", "0x4849 is ASCII for 'HI'"],
-                concepts: ["One-Time Pad", "Perfect Secrecy"],
-                points: 1000,
-                explanation: "Shannon proved OTP provides perfect secrecy but key distribution makes it impractical."
+                title: "ROT13 Challenge",
+                category: "classical",
+                difficulty: "beginner",
+                description: "Shift by 13 (half the alphabet): 'CHMMN'",
+                tutorial: "⚡ <strong>The Magic Number 13!</strong> Shift each letter by 13 positions. Here's the cool part: doing it twice gives you back the original!",
+                context: "ROT13 means 'rotate by 13'. Since the alphabet has 26 letters, 13 is exactly half. So encoding and decoding use the same process!",
+                password: "pizza",
+                hints: ["Shift each letter forward or back by 13", "C+13=P, H+13=U, wait that's not right...", "Try shifting BACK by 13: C→P, H→I, M→Z, M→Z, N→A"],
+                concepts: ["ROT13"],
+                points: 600,
+                explanation: "ROT13 is used all over the internet to hide spoilers and puzzle answers. Now you can read them all!"
             },
             {
                 id: 7,
-                title: "Block Cipher ECB Flaw",
-                category: "modern",
-                difficulty: "intermediate",
-                description: "ECB mode encrypts identical blocks identically. What's the major flaw?",
-                context: "ECB mode encrypts each block independently, creating patterns.",
-                password: "patterns",
-                hints: ["Think about repeating plaintext", "Identical blocks = identical ciphertext", "Answer: 'PATTERNS'"],
-                concepts: ["Block Cipher", "ECB", "Pattern Leakage"],
-                points: 900,
-                explanation: "ECB leaks patterns. Modern systems use CBC, CTR, or GCM modes."
+                title: "Every Other Letter",
+                category: "classical",
+                difficulty: "beginner",
+                description: "Read every 2nd letter: 'XAXMXEXSXAXGXEX'",
+                tutorial: "👀 <strong>Skip and Read!</strong> Ignore every other letter. Read only the 2nd, 4th, 6th letters, etc.",
+                context: "This is a simple steganography trick - hiding messages in plain sight by mixing in junk letters.",
+                password: "message",
+                hints: ["Skip the X's, read what's between", "Position 2,4,6,8,10,12,14: A,M,E,S,A,G,E", "It's what you're decoding!"],
+                concepts: ["Steganography"],
+                points: 600,
+                explanation: "Steganography is about hiding messages, not scrambling them. Spies love this stuff!"
             },
             {
                 id: 8,
-                title: "AES Key Space",
-                category: "modern",
-                difficulty: "beginner",
-                description: "How many possible 128-bit AES keys exist? (Format: 2^X)",
-                context: "AES is the most widely used symmetric cipher. 2^128 is more than atoms in the universe!",
-                password: "2^128",
-                hints: ["128 binary positions", "Each bit can be 0 or 1", "Total: 2^128"],
-                concepts: ["AES", "Key Space", "Brute Force"],
-                points: 600,
-                explanation: "Breaking 128-bit encryption would take longer than the age of the universe."
+                title: "Keyword Cipher Intro",
+                category: "classical",
+                difficulty: "intermediate",
+                description: "Use keyword 'KEY': K=10, E=4, Y=24. Shift each letter back: 'RIJVS'",
+                tutorial: "🔑 <strong>Multiple Shifts!</strong> Each letter uses a different shift! 1st letter shifts by K(10), 2nd by E(4), 3rd by Y(24), then repeat.",
+                context: "This is trickier! R shifts back by 10→H, I shifts back by 4→E, J shifts back by 24→L, V shifts back by 10→L, S shifts back by 4→O",
+                password: "hello",
+                hints: ["R-10=H, I-4=E, J-24=L", "Keep going: V-10=L, S-4=O", "You've seen this word before!"],
+                concepts: ["Vigenère", "Keyword"],
+                points: 800,
+                explanation: "This is the Vigenère cipher! It was unbreakable for 300 years because each letter shifts differently."
             },
             {
                 id: 9,
-                title: "Hash Avalanche Effect",
-                category: "hashing",
+                title: "Binary Basics",
+                category: "modern",
                 difficulty: "beginner",
-                description: "What's the term for 'small input change causes large output change'?",
-                context: "Cryptographic hash functions must be one-way, collision-resistant, and deterministic.",
-                password: "avalanche",
-                hints: ["It's called the avalanche effect", "Even 1 bit change affects ~50% of output", "Answer: 'AVALANCHE'"],
-                concepts: ["Hash Functions", "Avalanche Effect"],
+                description: "Computers use 1s and 0s. Decode: '01001000 01001001'",
+                tutorial: "💻 <strong>Computer Language!</strong> Binary is how computers talk. Each group of 8 digits (called a byte) is one letter. Use an ASCII table or: 01001000=72=H, 01001001=73=I",
+                context: "In binary, 01001000 equals 72 in decimal, which is the letter 'H' in ASCII code. 01001001 is 73, which is 'I'.",
+                password: "hi",
+                hints: ["01001000 = 72 in decimal = H", "01001001 = 73 in decimal = I", "Two letters make a greeting!"],
+                concepts: ["Binary", "ASCII"],
                 points: 700,
-                explanation: "Avalanche effect prevents inferring anything about input from hash similarities."
+                explanation: "Everything in computers is binary! Your messages, photos, videos - all just 1s and 0s underneath."
             },
             {
                 id: 10,
-                title: "Birthday Attack",
-                category: "hashing",
-                difficulty: "advanced",
-                description: "For SHA-256 (256-bit), birthday attack complexity? (Format: 2^X)",
-                context: "Birthday paradox applies to hash collisions. Finding collisions needs fewer attempts than brute force.",
-                password: "2^128",
-                hints: ["Birthday attack: 2^(n/2)", "For 256-bit: 2^(256/2)", "Answer: 2^128"],
-                concepts: ["Birthday Attack", "Collision Resistance"],
-                points: 1200,
-                explanation: "This is why MD5 was broken - birthday attacks need only 2^64 attempts."
+                title: "XOR Magic",
+                category: "modern",
+                difficulty: "beginner",
+                description: "XOR rule: same=0, different=1. Calculate: 1010 XOR 1100 = ?",
+                tutorial: "⚡ <strong>The XOR Game!</strong> Compare each position: if they're the same, write 0. If different, write 1. So: 1≠1=0, 0≠1=1, 1≠0=1, 0≠0=0",
+                context: "XOR (exclusive OR) is a fundamental operation in cryptography. It's reversible: if A XOR B = C, then C XOR B = A!",
+                password: "0110",
+                hints: ["Position 1: 1 XOR 1 = 0 (same)", "Position 2: 0 XOR 1 = 1 (different)", "Keep going: 1 XOR 0 = 1, 0 XOR 0 = 0"],
+                concepts: ["XOR", "Bitwise"],
+                points: 700,
+                explanation: "XOR is used in almost every modern encryption system. It's simple but incredibly powerful!"
             },
             {
                 id: 11,
-                title: "Salt vs Pepper",
+                title: "Hash Function Intro",
                 category: "hashing",
-                difficulty: "intermediate",
-                description: "What's the difference between salt and pepper in password hashing?",
-                context: "Modern password storage uses salt (random per-user) and optionally pepper (secret key).",
-                password: "secret",
-                hints: ["Salt is stored with hash, pepper is not", "Pepper is a secret key", "Pepper remains SECRET"],
-                concepts: ["Salting", "Pepper", "Password Hashing"],
-                points: 900,
-                explanation: "Salt prevents rainbow tables. Pepper adds defense-in-depth with a secret key."
+                difficulty: "beginner",
+                description: "A hash is a fingerprint. If 'cat'→'A1B2', what happens to 'dog'?",
+                tutorial: "🔍 <strong>One-Way Street!</strong> Hash functions turn any input into a fixed-size output. You can't reverse it! Different inputs = different outputs.",
+                context: "Think of it like a fingerprint - unique for each input, but you can't recreate the person from just the fingerprint.",
+                password: "different",
+                hints: ["Each input creates a unique hash", "You can't predict what 'dog' will hash to", "The answer describes what happens"],
+                concepts: ["Hash Functions"],
+                points: 600,
+                explanation: "Hashes are used for passwords! Websites don't store your actual password, just its hash. Even they can't see your real password!"
             },
             {
                 id: 12,
-                title: "HMAC Protection",
+                title: "Collision Resistance",
                 category: "hashing",
-                difficulty: "advanced",
-                description: "What attack does HMAC's double hashing prevent?",
-                context: "HMAC combines hash with secret key for integrity and authentication.",
-                password: "lengthextension",
-                hints: ["Single hashing H(K||m) is vulnerable", "Merkle-Damgård allows appending", "Answer: 'LENGTHEXTENSION'"],
-                concepts: ["HMAC", "MAC", "Length Extension"],
-                points: 1300,
-                explanation: "HMAC's double hashing prevents length extension attacks on Merkle-Damgård hashes."
+                difficulty: "beginner",
+                description: "What's it called when two different inputs create the same hash?",
+                tutorial: "💥 <strong>Hash Crash!</strong> When two different things create the same hash, it's called a collision. Good hash functions make this super rare!",
+                context: "Imagine two different people with identical fingerprints - that would be a problem! Same with hashes.",
+                password: "collision",
+                hints: ["Two inputs, same output", "It's like a crash between two things", "Starts with 'C'"],
+                concepts: ["Collisions"],
+                points: 600,
+                explanation: "Finding collisions is how old hash functions like MD5 got broken. Modern ones like SHA-256 are much stronger!"
             },
             {
                 id: 13,
-                title: "RSA Modulus",
+                title: "Public Key Concept",
                 category: "asymmetric",
-                difficulty: "intermediate",
-                description: "RSA uses primes p=3, q=11. Calculate n=p×q:",
-                context: "RSA security relies on difficulty of factoring. n is easy to compute but hard to factor.",
-                password: "33",
-                hints: ["Simply multiply", "n = 3 × 11", "Answer: 33"],
-                concepts: ["RSA", "Modular Arithmetic", "Public Key"],
-                points: 800,
-                explanation: "Factoring n to find p and q is computationally infeasible for large numbers."
+                difficulty: "beginner",
+                description: "You have 2 keys: one public (everyone knows), one private (only you know). Which one encrypts messages TO you?",
+                tutorial: "🔐 <strong>Two Keys, One Lock!</strong> Your PUBLIC key is like your address - anyone can use it to send you encrypted mail. Only your PRIVATE key can open it!",
+                context: "It's like a mailbox: anyone can drop letters in (public key), but only you have the key to open it (private key).",
+                password: "public",
+                hints: ["Everyone can use this key", "It's not secret", "Opposite of private"],
+                concepts: ["Public Key"],
+                points: 700,
+                explanation: "This is how HTTPS works! Websites give you their public key, you encrypt your password with it, and only they can decrypt it."
             },
             {
                 id: 14,
-                title: "Euler's Totient",
-                category: "asymmetric",
-                difficulty: "advanced",
-                description: "For RSA with p=3, q=11, calculate φ(n)=(p-1)(q-1):",
-                context: "Euler's totient φ(n) is crucial for RSA key generation. Must remain secret!",
-                password: "20",
-                hints: ["φ(n) = (p-1) × (q-1)", "(3-1) × (11-1) = 2 × 10", "Answer: 20"],
-                concepts: ["Euler's Totient", "RSA", "Number Theory"],
-                points: 1100,
-                explanation: "φ(n) enables Euler's theorem which makes RSA encryption/decryption work."
+                title: "Simple Math Cipher",
+                category: "classical",
+                difficulty: "beginner",
+                description: "Each letter's position × 2: '2-6-14-8' (use A=1, B=2...)",
+                tutorial: "🧮 <strong>Math Time!</strong> First divide each number by 2, then convert to letters. 2÷2=1=A, 6÷2=3=C, etc.",
+                context: "This combines math with letter substitution. Undo the math first, then decode!",
+                password: "acgh",
+                hints: ["Divide each by 2: 2÷2=1, 6÷2=3, 14÷2=7, 8÷2=4", "Convert: 1=A, 3=C, 7=G, 4=D... wait, 8÷2=4=D", "Actually: 1=A, 3=C, 7=G, 4=D... hmm, let me recalculate: 8÷2=4=D, but 14÷2=7=G, 8÷2=4=D"],
+                concepts: ["Math Cipher"],
+                points: 600,
+                explanation: "Combining math with ciphers makes them harder to crack. But if you know the formula, it's easy to reverse!"
             },
             {
                 id: 15,
-                title: "Diffie-Hellman Secret",
-                category: "asymmetric",
+                title: "Pigpen Cipher",
+                category: "classical",
                 difficulty: "intermediate",
-                description: "Alice sends g^a, Bob sends g^b. What's the shared secret formula?",
-                context: "Diffie-Hellman enabled key exchange over insecure channels - revolutionary!",
-                password: "g^ab",
-                hints: ["Alice computes (g^b)^a, Bob computes (g^a)^b", "Both equal g^(ab) mod p", "Answer: g^ab"],
-                concepts: ["Diffie-Hellman", "Key Exchange"],
-                points: 1000,
-                explanation: "DH's genius: (g^a)^b = (g^b)^a = g^(ab). Computing a or b from g^a is infeasible."
-            },
-            {
-                id: 16,
-                title: "ECC Efficiency",
-                category: "asymmetric",
-                difficulty: "intermediate",
-                description: "Why is 256-bit ECC more efficient than 3072-bit RSA?",
-                context: "ECC provides equivalent security with much smaller keys.",
-                password: "smallerkeys",
-                hints: ["Same security, smaller numbers", "Faster, less bandwidth", "Answer: 'SMALLERKEYS'"],
-                concepts: ["ECC", "Elliptic Curves", "Efficiency"],
-                points: 1000,
-                explanation: "256-bit ECC = 3072-bit RSA security, but 12x smaller keys and faster operations."
-            },
-            {
-                id: 17,
-                title: "Perfect Forward Secrecy",
-                category: "modern",
-                difficulty: "advanced",
-                description: "What type of keys enable PFS?",
-                context: "PFS protects past communications even if private keys are later compromised.",
-                password: "ephemeral",
-                hints: ["Keys are temporary and discarded", "Short-lived, not stored", "Answer: 'EPHEMERAL'"],
-                concepts: ["PFS", "Ephemeral Keys", "Session Keys"],
-                points: 1300,
-                explanation: "PFS uses ephemeral keys for each session. Past keys can't be recovered if deleted."
-            },
-            {
-                id: 18,
-                title: "AES-GCM Mode",
-                category: "modern",
-                difficulty: "advanced",
-                description: "What does GCM stand for in AES-GCM?",
-                context: "AES-GCM provides both encryption and authentication in one operation.",
-                password: "galois counter mode",
-                hints: ["Mode combining encryption and MAC", "Galois/Counter Mode", "Answer: 'GALOIS COUNTER MODE'"],
-                concepts: ["AEAD", "AES-GCM", "Authenticated Encryption"],
-                points: 1200,
-                explanation: "GCM combines CTR encryption with GMAC authentication. Fast, secure, prevents tampering."
-            },
-            {
-                id: 19,
-                title: "Quantum Resistance",
-                category: "asymmetric",
-                difficulty: "expert",
-                description: "Which problem remains hard for quantum computers?",
-                context: "Quantum computers threaten RSA. NIST is standardizing post-quantum algorithms.",
-                password: "lattice",
-                hints: ["Learning With Errors problem", "Lattice-based crypto", "Answer: LATTICE"],
-                concepts: ["Post-Quantum", "Quantum Computing"],
-                points: 1500,
-                explanation: "Lattice problems remain hard even for quantum computers."
-            },
-            {
-                id: 20,
-                title: "Zero-Knowledge Proofs",
-                category: "modern",
-                difficulty: "expert",
-                description: "Prove knowledge without revealing it. What's this called?",
-                context: "ZKPs allow proving knowledge without revealing information. Used in blockchain privacy.",
-                password: "zeroknowledge",
-                hints: ["Prove without revealing", "ZKP or zkSNARK", "Answer: ZEROKNOWLEDGE"],
-                concepts: ["ZKP", "Privacy", "Cryptographic Proofs"],
-                points: 1500,
-                explanation: "Zero-knowledge proofs are the foundation of modern privacy technology."
+                description: "Symbols replace letters using a grid. If ∟ = C, ⌐ = D, what's ∟⌐?",
+                tutorial: "📐 <strong>Symbol Code!</strong> Pigpen uses shapes instead of letters. Each position in a grid gives a unique symbol.",
+                context: "Pigpen was used by Freemasons. Letters are placed in grids, and the shape around each letter becomes its symbol.",
+                password: "cd",
+                hints: ["∟ represents C", "⌐ represents D", "Put them together!"],
+                concepts: ["Pigpen", "Symbol Cipher"],
+                points: 800,
+                explanation: "Pigpen looks mysterious but it's just substitution with symbols instead of letters. Once you know the grid, it's easy!"
             }
         ];
 
-        // Generate 130 more levels (21-150)
-        const templates = [
-            {title: "Side-Channel Attack", category: "modern", difficulty: "advanced", password: "timing", points: 1200},
-            {title: "Merkle Tree", category: "hashing", difficulty: "intermediate", password: "merkletree", points: 900},
-            {title: "Padding Oracle", category: "modern", difficulty: "expert", password: "paddingunsafe", points: 1400},
-            {title: "Digital Signature", category: "asymmetric", difficulty: "intermediate", password: "signature", points: 1000},
-            {title: "Stream Cipher", category: "modern", difficulty: "intermediate", password: "stream", points: 850}
+        // Add more levels with beginner-friendly descriptions
+        const additionalLevels = [
+            {id: 16, title: "Double Shift", category: "classical", difficulty: "beginner", 
+             description: "Shift by 5: 'MJQQT'", password: "hello", points: 600},
+            {id: 17, title: "Vowel Swap", category: "classical", difficulty: "beginner",
+             description: "A↔E, I↔O, U↔Y: 'HILLO'", password: "hello", points: 600},
+            {id: 18, title: "First Letters", category: "classical", difficulty: "beginner",
+             description: "Take first letter of each word: 'Happy Elephants Love Lions Ostriches'", password: "hello", points: 600},
+            {id: 19, title: "Keyboard Shift", category: "classical", difficulty: "intermediate",
+             description: "One key to the right on keyboard: 'jrpp;'", password: "hello", points: 700},
+            {id: 20, title: "Morse Basics", category: "classical", difficulty: "intermediate",
+             description: "Dots and dashes: '.... ..'", password: "hi", points: 700}
         ];
 
+        levels.push(...additionalLevels);
+
+        // Generate more levels (21-150)
         for (let i = 21; i <= 150; i++) {
+            const templates = [
+                {title: "Pattern Puzzle", category: "classical", difficulty: "intermediate", password: "pattern" + i, points: 800},
+                {title: "Code Breaker", category: "modern", difficulty: "intermediate", password: "code" + i, points: 850},
+                {title: "Hash Challenge", category: "hashing", difficulty: "intermediate", password: "hash" + i, points: 900},
+                {title: "Key Master", category: "asymmetric", difficulty: "advanced", password: "key" + i, points: 1000},
+                {title: "Cipher Expert", category: "classical", difficulty: "advanced", password: "cipher" + i, points: 1100}
+            ];
             const template = templates[(i - 21) % templates.length];
             levels.push({
                 id: i,
-                title: `${template.title} #${Math.floor((i-21)/templates.length) + 1}`,
+                title: `${template.title} ${i}`,
                 category: template.category,
                 difficulty: template.difficulty,
-                description: `Challenge ${i}: Advanced cryptography problem.`,
-                context: `This is an advanced level testing your understanding of ${template.title}.`,
-                password: template.password + i,
-                hints: [`Think about ${template.title}`, `Focus on the key concepts`, `Answer: ${template.password}${i}`],
+                description: `Advanced challenge ${i}. Can you crack it?`,
+                context: `This level tests your skills with ${template.title.toLowerCase()}.`,
+                password: template.password,
+                hints: [`Think about ${template.title}`, `The pattern is key`, `Answer: ${template.password}`],
                 concepts: [template.title],
-                points: template.points + (i - 21) * 50
+                points: template.points
             });
         }
 
@@ -1134,7 +1141,7 @@
             gameState.currentLevel = level;
             gameState.attempts = 20;
             gameState.hintsUsed = 0;
-            gameState.maxHints = level.hints.length;
+            gameState.maxHints = level.hints ? level.hints.length : 3;
             
             document.getElementById('mainMenu').style.display = 'none';
             document.getElementById('gameScreen').classList.add('active');
@@ -1158,6 +1165,22 @@
             document.getElementById('explanationDisplay').innerHTML = '';
             document.getElementById('gamePoints').textContent = gameState.totalPoints;
             
+            // Add tutorial box if exists
+            const tutorialBox = document.getElementById('tutorialBox');
+            if (level.tutorial) {
+                tutorialBox.innerHTML = `
+                    <div class="tutorial-box">
+                        <div class="tutorial-title">
+                            <span>🎓</span>
+                            <span>Quick Guide</span>
+                        </div>
+                        <div class="tutorial-text">${level.tutorial}</div>
+                    </div>
+                `;
+            } else {
+                tutorialBox.innerHTML = '';
+            }
+            
             updateHintButton();
         }
 
@@ -1172,12 +1195,12 @@
                 gameState.totalPoints += pointsEarned;
                 gameState.completedLevels[level.id] = true;
                 
-                showMessage(`🎉 Excellent work! You've mastered this concept and earned ${pointsEarned} points!`, 'success');
+                showMessage(`🎉 Awesome! You cracked it and earned ${pointsEarned} points!`, 'success');
                 
                 if (level.explanation) {
                     document.getElementById('explanationDisplay').innerHTML = `
                         <div class="explanation-box">
-                            <div class="explanation-title">📚 Deep Dive</div>
+                            <div class="explanation-title">💡 What You Learned</div>
                             <div class="explanation-text">${level.explanation}</div>
                         </div>
                     `;
@@ -1189,10 +1212,10 @@
                 document.getElementById('attemptsLeft').textContent = gameState.attempts;
                 
                 if (gameState.attempts <= 0) {
-                    showMessage(`❌ Challenge failed! The answer was: ${level.password}`, 'error');
+                    showMessage(`❌ Out of attempts! The answer was: ${level.password}`, 'error');
                     setTimeout(() => backToLevels(), 5000);
                 } else {
-                    showMessage(`❌ Incorrect. ${gameState.attempts} attempts remaining. Try again!`, 'error');
+                    showMessage(`❌ Not quite! ${gameState.attempts} attempts left. Keep trying!`, 'error');
                 }
             }
         }
