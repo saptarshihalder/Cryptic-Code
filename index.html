@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptic Code - Master Cryptography</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 50px;
+        }
+
+        .nav-btn {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            padding: 12px 24px;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+        }
+
+        .logo-container {
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 80px;
+            filter: drop-shadow(0 0 30px rgba(139, 92, 246, 0.6));
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-size: 4em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            font-weight: 300;
+        }
+
+        .tagline {
+            font-size: 0.95em;
+            opacity: 0.7;
+            font-style: italic;
+            margin-bottom: 35px;
+        }
+
+        .points-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(251, 191, 36, 0.15);
+            border: 2px solid rgba(251, 191, 36, 0.5);
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #fbbf24;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(251, 191, 36, 0.2);
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            background: rgba(139, 92, 246, 0.15);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            padding: 12px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .category-tab:hover, .category-tab.active {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: rgba(139, 92, 246, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Level Grid */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .level-card {
+            background: rgba(30, 27, 75, 0.6);
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .level-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 15px 40px rgba(139, 92, 246, 0.3);
+        }
+
+        .level-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .level-card.completed {
+            border-color: rgba(74, 222, 128, 0.5);
+            background: rgba(30, 27, 75, 0.8);
+        }
+
+        .level-card.completed::before {
+            background: linear-gradient(90deg, #4ade80, #22c55e);
+            transform: scaleX(1);
+        }
+
+        .level-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .level-number {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(99, 102, 241, 0.3));
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6em;
+            font-weight: 800;
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .level-info {
+            flex: 1;
+        }
+
+        .level-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .level-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .difficulty.beginner {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+
+        .difficulty.intermediate {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+        }
+
+        .difficulty.advanced {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fb923c;
+            border: 1px solid rgba(249, 115, 22, 0.4);
+        }
+
+        .difficulty.expert {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 600;
+            background: rgba(139, 92, 246, 0.2);
+            color: #a78bfa;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .level-description {
+            opacity: 0.85;
+            font-size: 0.95em;
+            margin: 18px 0;
+            line-height: 1.7;
+        }
+
+        .level-concepts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .concept-tag {
+            background: rgba(99, 102, 241, 0.15);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            color: #c4b5fd;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .level-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .level-points {
+            font-weight: 700;
+            color: #fbbf24;
+            font-size: 1.1em;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .completed-badge {
+            color: #4ade80;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        .back-btn {
+            background: rgba(139, 92, 246, 0.2);
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            padding: 12px 24px;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(139, 92, 246, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .game-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(30, 27, 75, 0.6);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 25px;
+            padding: 45px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .game-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .game-level-number {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(99, 102, 241, 0.4));
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2em;
+            font-weight: 800;
+            border: 2px solid rgba(139, 92, 246, 0.6);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+        }
+
+        .game-title {
+            font-size: 2.2em;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .game-description {
+            opacity: 0.85;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .crypto-context {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+
+        .crypto-context-title {
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .crypto-context-text {
+            opacity: 0.9;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: rgba(139, 92, 246, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s;
+        }
+
+        .stat-box:hover {
+            border-color: rgba(139, 92, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .stat-value {
+            font-size: 2.8em;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        .input-section {
+            margin: 35px 0;
+        }
+
+        .input-label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            opacity: 0.9;
+            font-size: 1.05em;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 15px;
+        }
+
+        .password-input {
+            flex: 1;
+            background: rgba(139, 92, 246, 0.1);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            padding: 18px 24px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.15);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+
+        .crack-btn {
+            padding: 18px 45px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .crack-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .crack-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .hint-section {
+            margin-top: 25px;
+        }
+
+        .hint-btn {
+            width: 100%;
+            background: rgba(59, 130, 246, 0.15);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            padding: 16px;
+            border-radius: 15px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .hint-btn:hover:not(:disabled) {
+            background: rgba(59, 130, 246, 0.25);
+            border-color: rgba(59, 130, 246, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .hint-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.05em;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.success {
+            background: rgba(74, 222, 128, 0.15);
+            border: 2px solid rgba(74, 222, 128, 0.5);
+            color: #4ade80;
+        }
+
+        .message.error {
+            background: rgba(248, 113, 113, 0.15);
+            border: 2px solid rgba(248, 113, 113, 0.5);
+            color: #f87171;
+        }
+
+        .hint-text {
+            background: rgba(59, 130, 246, 0.15);
+            border-left: 4px solid #3b82f6;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .hint-text strong {
+            color: #60a5fa;
+        }
+
+        .explanation-box {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .explanation-title {
+            font-weight: 700;
+            color: #34d399;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .explanation-text {
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .level-grid { grid-template-columns: 1fr; }
+            .game-container { padding: 25px; }
+            .input-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <!-- Main Menu Screen -->
+        <div id="mainMenu" class="main-screen">
+            <div class="header">
+                <div class="nav">
+                    <button class="nav-btn" onclick="window.location.href='https://saptarshihalder.github.io/home/'">🏠 Home</button>
+                    <button class="nav-btn" onclick="window.location.href='https://saptarshihalder.github.io/blog/'">📖 Blog</button>
+                    <button class="nav-btn" onclick="window.location.href='https://saptarshihalder.github.io/blog/timepass.html'">🎮 Game Hub</button>
+                </div>
+                <div class="logo-container">
+                    <div class="logo">🔐</div>
+                </div>
+                <h1>Cryptic Code</h1>
+                <p class="subtitle">Master the Art and Science of Cryptography</p>
+                <p class="tagline">"In cryptography we trust" - Learn from classical ciphers to modern encryption</p>
+                <div class="points-badge">
+                    <span>🏆</span>
+                    <span id="totalPoints">0</span>
+                    <span style="opacity: 0.8; font-size: 0.8em;">points</span>
+                </div>
+            </div>
+
+            <div class="category-tabs">
+                <div class="category-tab active" onclick="filterCategory('all')">All Challenges</div>
+                <div class="category-tab" onclick="filterCategory('classical')">Classical Ciphers</div>
+                <div class="category-tab" onclick="filterCategory('modern')">Modern Crypto</div>
+                <div class="category-tab" onclick="filterCategory('hashing')">Hash Functions</div>
+                <div class="category-tab" onclick="filterCategory('asymmetric')">Asymmetric Crypto</div>
+            </div>
+
+            <div class="level-grid" id="levelGrid"></div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="game-screen">
+            <button class="back-btn" onclick="backToLevels()">
+                <span>←</span>
+                <span>Back to Challenges</span>
+            </button>
+            
+            <div style="text-align: right; margin-bottom: 25px;">
+                <div class="points-badge">
+                    <span>🏆</span>
+                    <span id="gamePoints">0</span>
+                </div>
+            </div>
+
+            <div class="game-container">
+                <div class="game-header">
+                    <div class="game-level-number" id="gameLevelNum">1</div>
+                    <div style="flex: 1;">
+                        <div class="level-meta" style="margin-bottom: 12px;">
+                            <span class="difficulty" id="gameDifficulty">BEGINNER</span>
+                            <span class="category-badge" id="gameCategory">Category</span>
+                        </div>
+                        <h2 class="game-title" id="gameTitle">Level Title</h2>
+                        <p class="game-description" id="gameDescription">Description</p>
+                    </div>
+                </div>
+
+                <div class="crypto-context" id="cryptoContext">
+                    <div class="crypto-context-title">
+                        <span>📖</span>
+                        <span>Cryptographic Context</span>
+                    </div>
+                    <div class="crypto-context-text" id="contextText"></div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value" id="attemptsLeft">20</div>
+                        <div class="stat-label">Attempts Remaining</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value"><span id="hintsUsed">0</span>/<span id="maxHints">3</span></div>
+                        <div class="stat-label">Hints Used</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" style="color: #fbbf24;" id="levelPoints">500</div>
+                        <div class="stat-label">Maximum Points</div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-label">Enter your solution:</div>
+                    <div class="input-container">
+                        <input type="text" class="password-input" id="passwordInput" placeholder="Type your answer..." />
+                        <button class="crack-btn" onclick="checkPassword()">
+                            <span>🔓 Decrypt</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hint-section">
+                    <button class="hint-btn" id="hintBtn" onclick="showHint()">
+                        💡 Show Hint (<span id="hintCount">1</span>/<span id="hintTotal">3</span>) • -20 points per hint
+                    </button>
+                </div>
+
+                <div id="hintDisplay"></div>
+                <div id="messageDisplay"></div>
+                <div id="explanationDisplay"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive cryptography levels
+        const levels = [
+            // CLASSICAL CIPHERS (1-30)
+            {
+                id: 1,
+                title: "Caesar's Legacy",
+                category: "classical",
+                difficulty: "beginner",
+                description: "Decrypt this message shifted by 3: 'KHOOR'",
+                context: "The Caesar cipher is one of the earliest known encryption techniques, used by Julius Caesar himself. Each letter is shifted by a fixed number of positions in the alphabet. This is a substitution cipher with a shift of 3.",
+                password: "hello",
+                hints: [
+                    "K=10, E=4, Y=24. Subtract these from R(17), I(8), J(9), V(21), S(18)",
+                    "R-K=H, I-E=E, J-Y=L, V-K=L, S-E=O",
+                    "Answer: 'HELLO'"
+                ],
+                concepts: ["Vigenère Cipher", "Polyalphabetic", "Key-based Encryption"],
+                points: 800,
+                explanation: "Unlike Caesar cipher which shifts all letters by the same amount, Vigenère uses different shifts for each position based on a repeating keyword. This makes frequency analysis much harder. Modern stream ciphers use similar principles."
+            },
+            {
+                id: 5,
+                title: "Rail Fence Pattern",
+                category: "classical",
+                difficulty: "intermediate",
+                description: "Rail fence with 3 rails. Decrypt: 'HOREL OLLWD'",
+                context: "Rail fence cipher is a transposition cipher where plaintext is written in a zigzag pattern across 'rails', then read row by row. Unlike substitution ciphers, it rearranges letters rather than replacing them.",
+                password: "helloworld",
+                hints: [
+                    "Write in zigzag with 3 rails: H...O...R, .E.L.O.L, ..L...W..D",
+                    "Read diagonally down then up: H-E-L-L-O-W-O-R-L-D",
+                    "Answer: 'HELLOWORLD'"
+                ],
+                concepts: ["Transposition Cipher", "Rail Fence", "Pattern-based"],
+                points: 800,
+                explanation: "Rail fence demonstrates that encryption doesn't require substitution. Transposition ciphers rearrange letters while keeping the actual letters unchanged. Modern block ciphers like AES use both substitution and transposition."
+            },
+            {
+                id: 6,
+                title: "Playfair Digraph",
+                category: "classical",
+                difficulty: "advanced",
+                description: "Playfair cipher encrypts pairs. With key 'MONARCHY', 'HI' encrypts to 'BP'. Decrypt 'BP'.",
+                context: "Invented by Charles Wheatstone but named after Lord Playfair who promoted it. Used by British forces in WWII. It encrypts letter pairs (digraphs), making frequency analysis harder than simple substitution ciphers.",
+                password: "hi",
+                hints: [
+                    "Playfair uses a 5×5 grid filled with keyword + remaining letters",
+                    "B and P are in the same row, move left: P→H, B→I",
+                    "Answer: 'HI'"
+                ],
+                concepts: ["Playfair Cipher", "Digraph Encryption", "Grid-based"],
+                points: 1000,
+                explanation: "Playfair was revolutionary because it encrypts pairs of letters, not single letters. This significantly increases the number of possible combinations and makes frequency analysis much more difficult."
+            },
+
+            // MODERN SYMMETRIC CRYPTOGRAPHY (7-20)
+            {
+                id: 7,
+                title: "XOR Basics",
+                category: "modern",
+                difficulty: "beginner",
+                description: "XOR is fundamental to modern crypto. 01010101 XOR 11111111 = ?",
+                context: "XOR (exclusive OR) is a bitwise operation crucial to modern cryptography. It's used in stream ciphers, block cipher modes, and one-time pads. XOR has special properties: A⊕B⊕B=A (self-inverse) and perfect diffusion.",
+                password: "10101010",
+                hints: [
+                    "XOR returns 1 when bits differ, 0 when same",
+                    "0⊕1=1, 1⊕1=0, 0⊕1=1, 1⊕1=0...",
+                    "Answer: '10101010'"
+                ],
+                concepts: ["XOR", "Bitwise Operations", "Stream Ciphers"],
+                points: 600,
+                explanation: "XOR is perfect for encryption: it's reversible (A⊕K⊕K=A), fast, and provides perfect secrecy if the key is truly random and used only once (one-time pad). Modern stream ciphers like ChaCha20 are essentially sophisticated XOR operations."
+            },
+            {
+                id: 8,
+                title: "One-Time Pad Theory",
+                category: "modern",
+                difficulty: "intermediate",
+                description: "Message: 'HI' (0x4849). Key: 0x2020 (one-time random). Ciphertext: 0x6869. Decrypt using key.",
+                context: "The one-time pad is the ONLY theoretically unbreakable encryption system (proven by Claude Shannon). It requires a truly random key as long as the message, used only once. This is why it's impractical for most uses.",
+                password: "hi",
+                hints: [
+                    "OTP decryption: Ciphertext XOR Key = Plaintext",
+                    "0x6869 XOR 0x2020 = 0x4849",
+                    "0x4849 is ASCII for 'HI'"
+                ],
+                concepts: ["One-Time Pad", "Perfect Secrecy", "Shannon's Theorem"],
+                points: 1000,
+                explanation: "Shannon proved that OTP provides perfect secrecy: ciphertext reveals absolutely nothing about plaintext. However, key distribution and ensuring true randomness make it impractical. It's used for high-value diplomatic communications."
+            },
+            {
+                id: 9,
+                title: "Block Cipher Modes",
+                category: "modern",
+                difficulty: "intermediate",
+                description: "ECB mode encrypts identical blocks identically. What's the major security flaw?",
+                context: "Block ciphers like AES encrypt fixed-size blocks. ECB (Electronic Codebook) mode encrypts each block independently. This creates patterns - the famous 'ECB penguin' demonstrates this vulnerability visually.",
+                password: "patterns",
+                hints: [
+                    "Think about repeating plaintext blocks",
+                    "Identical plaintext blocks produce identical ciphertext",
+                    "The answer is 'PATTERNS'"
+                ],
+                concepts: ["Block Cipher Modes", "ECB", "Pattern Leakage"],
+                points: 900,
+                explanation: "ECB's deterministic nature means identical plaintext blocks always encrypt to identical ciphertext blocks, leaking patterns. Modern systems use CBC, CTR, or GCM modes with IVs to ensure identical blocks encrypt differently."
+            },
+            {
+                id: 10,
+                title: "AES Key Sizes",
+                category: "modern",
+                difficulty: "beginner",
+                description: "AES supports 128, 192, and 256-bit keys. How many possible 128-bit keys exist? (Answer in format: 2^X)",
+                context: "AES (Advanced Encryption Standard) is the most widely used symmetric cipher today. Key space size determines brute-force resistance. 2^128 is approximately 3.4×10^38 - more than atoms in the observable universe!",
+                password: "2^128",
+                hints: [
+                    "A 128-bit key has 128 binary positions",
+                    "Each bit can be 0 or 1",
+                    "Total possibilities: 2^128"
+                ],
+                concepts: ["AES", "Key Space", "Brute Force Resistance"],
+                points: 600,
+                explanation: "With modern computers testing billions of keys per second, breaking 128-bit encryption would still take longer than the age of the universe. This is why AES-128 is considered secure despite quantum computing advances (though AES-256 is preferred for long-term security)."
+            },
+
+            // HASH FUNCTIONS (11-25)
+            {
+                id: 11,
+                title: "Hash Function Properties",
+                category: "hashing",
+                difficulty: "beginner",
+                description: "A cryptographic hash must be: one-way, collision-resistant, and deterministic. What's the term for 'small input change causes large output change'?",
+                context: "Cryptographic hash functions are one-way functions that map arbitrary data to fixed-size outputs. They're used for password storage, digital signatures, and data integrity verification.",
+                password: "avalanche",
+                hints: [
+                    "It's called the avalanche effect",
+                    "Even 1 bit change should affect ~50% of output bits",
+                    "Answer: 'AVALANCHE'"
+                ],
+                concepts: ["Hash Functions", "Avalanche Effect", "Diffusion"],
+                points: 700,
+                explanation: "The avalanche effect ensures that similar inputs produce completely different hashes, preventing attackers from inferring anything about the input from hash similarities. SHA-256 changes an average of 128 bits for a 1-bit input change."
+            },
+            {
+                id: 12,
+                title: "Birthday Paradox",
+                category: "hashing",
+                difficulty: "advanced",
+                description: "For a hash with n-bit output, birthday attack needs ~2^(n/2) attempts. For SHA-256 (256-bit), what's the attack complexity? (Format: 2^X)",
+                context: "The birthday paradox applies to hash collisions. With 23 people, there's 50% chance of shared birthdays. Similarly, finding hash collisions requires fewer attempts than brute force of the full space.",
+                password: "2^128",
+                hints: [
+                    "Birthday attack complexity: 2^(n/2)",
+                    "For 256-bit hash: 2^(256/2)",
+                    "Answer: 2^128"
+                ],
+                concepts: ["Birthday Attack", "Collision Resistance", "Hash Security"],
+                points: 1200,
+                explanation: "This is why MD5 (128-bit) was broken - birthday attacks need only 2^64 attempts. SHA-256's 2^128 security margin remains strong. This mathematical insight revolutionized our understanding of hash function security requirements."
+            },
+            {
+                id: 13,
+                title: "Salt & Pepper",
+                category: "hashing",
+                difficulty: "intermediate",
+                description: "Salting passwords prevents rainbow table attacks. What's the difference between salt and pepper?",
+                context: "Modern password storage uses salt (random per-user value) and optionally pepper (secret key). This prevents pre-computed rainbow table attacks and adds defense-in-depth.",
+                password: "secret",
+                hints: [
+                    "Salt is stored with hash, pepper is not",
+                    "Pepper is a secret key, salt is public random value",
+                    "Pepper remains SECRET"
+                ],
+                concepts: ["Salting", "Pepper", "Password Hashing"],
+                points: 900,
+                explanation: "Salt prevents rainbow tables by making each password hash unique. Pepper adds a secret key stored separately (like in environment variables), so even database theft doesn't expose all information needed for cracking."
+            },
+            {
+                id: 14,
+                title: "HMAC Construction",
+                category: "hashing",
+                difficulty: "advanced",
+                description: "HMAC provides authenticated hashing. It uses: HMAC(K,m) = H((K⊕opad)||H((K⊕ipad)||m)). What does this double hashing prevent?",
+                context: "HMAC (Hash-based Message Authentication Code) combines a hash function with a secret key to provide both integrity and authentication. Used in TLS, JWT, and API authentication.",
+                password: "lengthextension",
+                hints: [
+                    "Single hashing H(K||m) is vulnerable to...",
+                    "Merkle-Damgård construction allows appending data",
+                    "Answer: 'LENGTHEXTENSION'"
+                ],
+                concepts: ["HMAC", "MAC", "Length Extension Attack"],
+                points: 1300,
+                explanation: "Length extension attacks exploit Merkle-Damgård hash construction, allowing attackers to append data without knowing the key. HMAC's double hashing with different padding (ipad/opad) prevents this. Modern alternatives include KMAC based on SHA-3's sponge construction."
+            },
+
+            // ASYMMETRIC CRYPTOGRAPHY (15-35)
+            {
+                id: 15,
+                title: "RSA Fundamentals",
+                category: "asymmetric",
+                difficulty: "intermediate",
+                description: "RSA uses two primes p=3, q=11. Calculate n=p×q:",
+                context: "RSA (Rivest-Shamir-Adleman) revolutionized cryptography in 1977 by enabling public-key encryption. Security relies on difficulty of factoring large numbers - n is easy to compute but hard to factor back to p and q.",
+                password: "33",
+                hints: [
+                    "Simply multiply the two primes",
+                    "n = 3 × 11",
+                    "Answer: 33"
+                ],
+                concepts: ["RSA", "Modular Arithmetic", "Public Key Crypto"],
+                points: 800,
+                explanation: "RSA's n is public, but factoring it to find p and q (needed for private key) is computationally infeasible for large numbers (2048+ bits). This asymmetry enables secure communication without prior key exchange."
+            },
+            {
+                id: 16,
+                title: "Euler's Totient",
+                category: "asymmetric",
+                difficulty: "advanced",
+                description: "For RSA with p=3, q=11, calculate φ(n)=(p-1)(q-1):",
+                context: "Euler's totient function φ(n) counts integers less than n that are coprime to n. For RSA, φ(n)=(p-1)(q-1) is crucial for generating the key pair. This number must remain secret!",
+                password: "20",
+                hints: [
+                    "φ(n) = (p-1) × (q-1)",
+                    "(3-1) × (11-1) = 2 × 10",
+                    "Answer: 20"
+                ],
+                concepts: ["Euler's Totient", "RSA Key Generation", "Number Theory"],
+                points: 1100,
+                explanation: "φ(n) enables Euler's theorem: a^φ(n) ≡ 1 (mod n). RSA uses this to ensure (m^e)^d ≡ m (mod n), making encryption and decryption work. This is why factoring n breaks RSA - it reveals φ(n)."
+            },
+            {
+                id: 17,
+                title: "Diffie-Hellman Exchange",
+                category: "asymmetric",
+                difficulty: "intermediate",
+                description: "Alice sends g^a mod p, Bob sends g^b mod p. What's the shared secret formula?",
+                context: "Diffie-Hellman (1976) enabled key exchange over insecure channels - revolutionary! Both parties can compute the same secret without ever transmitting it. Basis for TLS/SSL key exchange.",
+                password: "g^ab",
+                hints: [
+                    "Alice computes (g^b)^a, Bob computes (g^a)^b",
+                    "Both equal g^(ab) mod p",
+                    "Answer: g^ab"
+                ],
+                concepts: ["Diffie-Hellman", "Key Exchange", "Discrete Logarithm"],
+                points: 1000,
+                explanation: "DH's genius: (g^a)^b = (g^b)^a = g^(ab). Even with public g^a and g^b, computing a or b from g^a is infeasible (discrete log problem). This enables secure key exchange without pre-shared secrets!"
+            },
+            {
+                id: 18,
+                title: "ECC Advantage",
+                category: "asymmetric",
+                difficulty: "intermediate",
+                description: "256-bit ECC provides security equivalent to ~3072-bit RSA. Why is ECC more efficient?",
+                context: "Elliptic Curve Cryptography (ECC) provides equivalent security with much smaller keys. Bitcoin, modern TLS, and mobile devices use ECC for efficiency. Based on elliptic curve discrete logarithm problem.",
+                password: "smallerkeys",
+                hints: [
+                    "ECC achieves same security with smaller numbers",
+                    "Faster computations, less bandwidth, less storage",
+                    "Answer: 'SMALLERKEYS'"
+                ],
+                concepts: ["ECC", "Elliptic Curves", "Key Efficiency"],
+                points: 1000,
+                explanation: "ECC's mathematical structure makes the discrete log problem harder per bit than RSA's factoring problem. Result: 256-bit ECC = 3072-bit RSA security, but with 12x smaller keys, faster operations, and less power consumption - perfect for mobile/IoT."
+            },
+
+            // ADVANCED TOPICS (19-30+)
+            {
+                id: 19,
+                title: "Perfect Forward Secrecy",
+                category: "modern",
+                difficulty: "advanced",
+                description: "PFS ensures past session keys can't be compromised even if long-term key is stolen. What type of keys enable this?",
+                context: "Perfect Forward Secrecy (PFS) protects past communications even if private keys are later compromised. Used in Signal, WhatsApp, modern TLS. Prevents mass surveillance and retroactive decryption.",
+                password: "ephemeral",
+                hints: [
+                    "Keys are temporary and discarded after each session",
+                    "Short-lived keys that aren't stored",
+                    "Answer: 'EPHEMERAL'"
+                ],
+                concepts: ["Perfect Forward Secrecy", "Ephemeral Keys", "Session Keys"],
+                points: 1300,
+                explanation: "PFS uses ephemeral Diffie-Hellman keys for each session. Even if the server's long-term private key is stolen, past session keys (already deleted) can't be recovered. This is why modern protocols like TLS 1.3 mandate PFS cipher suites."
+            },
+            {
+                id: 20,
+                title: "Authenticated Encryption",
+                category: "modern",
+                difficulty: "advanced",
+                description: "AES-GCM provides both confidentiality and integrity. What does GCM stand for?",
+                context: "Authenticated Encryption with Associated Data (AEAD) provides both encryption and authentication in one operation. AES-GCM is the gold standard, used in TLS 1.3, QUIC, and modern protocols.",
+                password: "galois counter mode",
+                hints: [
+                    "It's a mode of operation combining encryption and MAC",
+                    "Galois/Counter Mode",
+                    "Answer: 'GALOIS COUNTER MODE'"
+                ],
+                concepts: ["AEAD", "AES-GCM", "Authenticated Encryption"],
+                points: 1200,
+                explanation: "GCM combines CTR mode encryption with GMAC authentication. It's fast (parallelizable), secure, and prevents both eavesdropping and tampering. The authentication tag ensures ciphertext hasn't been modified - critical for preventing padding oracle and related attacks."
+            }
+        ];
+
+        // Generate more comprehensive levels (21-150)
+        const advancedTemplates = [
+            {
+                title: "Quantum Resistance",
+                category: "asymmetric",
+                difficulty: "expert",
+                description: "Shor's algorithm can break RSA on quantum computers. Which problem remains hard even for quantum computers?",
+                context: "Quantum computers threaten current public-key cryptography. NIST is standardizing post-quantum algorithms based on lattice problems, hash-based signatures, and other quantum-resistant foundations.",
+                password: "lattice",
+                hints: ["Learning With Errors problem", "Lattice-based cryptography is quantum-resistant", "Answer: LATTICE"],
+                concepts: ["Post-Quantum", "Quantum Computing", "Lattice Crypto"],
+                points: 1500
+            },
+            {
+                title: "Zero-Knowledge Proofs",
+                category: "modern",
+                difficulty: "expert",
+                description: "Prove you know a secret without revealing it. What's this called?",
+                context: "ZKPs allow proving knowledge without revealing information. Used in blockchain privacy (ZCash), authentication, and verifiable computation. Mathematical foundation of modern privacy tech.",
+                password: "zeroknowledge",
+                hints: ["Prove knowledge without revealing", "ZKP or zkSNARK", "Answer: ZEROKNOWLEDGE"],
+                concepts: ["ZKP", "Privacy", "Cryptographic Proofs"],
+                points: 1500
+            },
+            {
+                title: "Side-Channel Attacks",
+                category: "modern",
+                difficulty: "advanced",
+                description: "Attacks that exploit physical implementation rather than mathematical weakness:",
+                context: "Side-channel attacks extract secrets via timing, power consumption, electromagnetic emissions, or cache timing. Real threat to hardware implementations.",
+                password: "timing",
+                hints: ["Measuring execution time reveals secrets", "Cache timing, power analysis", "Common answer: TIMING"],
+                concepts: ["Side-Channels", "Implementation Security", "Timing Attacks"],
+                points: 1200
+            },
+            {
+                title: "Merkle Trees",
+                category: "hashing",
+                difficulty: "intermediate",
+                description: "Binary hash tree where each node is hash of its children. Used in Bitcoin and Git:",
+                context: "Merkle trees enable efficient verification of large data structures. Used in blockchains, distributed systems, and version control. Named after Ralph Merkle.",
+                password: "merkletree",
+                hints: ["Named after inventor Ralph Merkle", "Binary tree of hashes", "Answer: MERKLETREE"],
+                concepts: ["Merkle Trees", "Data Structures", "Blockchain"],
+                points: 900
+            },
+            {
+                title: "Padding Oracle Attack",
+                category: "modern",
+                difficulty: "expert",
+                description: "Attack that exploits padding validation errors in CBC mode. Reveals plaintext without the key:",
+                context: "Padding oracle attacks broke numerous systems including ASP.NET. Demonstrates importance of constant-time operations and authenticated encryption.",
+                password: "paddingunsafe",
+                hints: ["Exploits CBC padding validation", "Reveals plaintext byte-by-byte", "Padding is UNSAFE alone"],
+                concepts: ["Padding Oracle", "CBC Mode", "Cryptographic Timing"],
+                points: 1400
+            }
+        ];
+
+        // Generate levels 21-150
+        for (let i = 21; i <= 150; i++) {
+            const template = advancedTemplates[(i - 21) % advancedTemplates.length];
+            const iteration = Math.floor((i - 21) / advancedTemplates.length) + 1;
+            
+            levels.push({
+                id: i,
+                title: `${template.title} ${iteration > 1 ? `#${iteration}` : ''}`,
+                category: template.category,
+                difficulty: template.difficulty,
+                description: template.description,
+                context: template.context,
+                password: template.password + (i > 25 ? i : ''),
+                hints: template.hints,
+                concepts: template.concepts,
+                points: template.points + (i - 21) * 50
+            });
+        }
+
+        // Game state
+        let gameState = {
+            totalPoints: 0,
+            completedLevels: {},
+            currentLevel: null,
+            attempts: 20,
+            hintsUsed: 0,
+            maxHints: 3,
+            currentCategory: 'all'
+        };
+
+        // Create particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 4 + 2 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize game
+        function init() {
+            createParticles();
+            renderLevels();
+            updateTotalPoints();
+        }
+
+        // Filter by category
+        function filterCategory(category) {
+            gameState.currentCategory = category;
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderLevels();
+        }
+
+        // Render level grid
+        function renderLevels() {
+            const grid = document.getElementById('levelGrid');
+            grid.innerHTML = '';
+            
+            const filteredLevels = gameState.currentCategory === 'all' 
+                ? levels 
+                : levels.filter(l => l.category === gameState.currentCategory);
+            
+            filteredLevels.forEach(level => {
+                const card = document.createElement('div');
+                card.className = `level-card ${gameState.completedLevels[level.id] ? 'completed' : ''}`;
+                card.onclick = () => startLevel(level.id);
+                
+                const conceptTags = level.concepts ? level.concepts.map(c => 
+                    `<span class="concept-tag">${c}</span>`
+                ).join('') : '';
+                
+                card.innerHTML = `
+                    <div class="level-header">
+                        <div class="level-number">${level.id}</div>
+                        <div class="level-info">
+                            <div class="level-title">${level.title}</div>
+                            <div class="level-meta">
+                                <span class="difficulty ${level.difficulty}">${level.difficulty}</span>
+                                <span class="category-badge">${level.category}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="level-description">${level.description}</div>
+                    ${conceptTags ? `<div class="level-concepts">${conceptTags}</div>` : ''}
+                    <div class="level-footer">
+                        <span class="level-points">🏆 ${level.points} pts</span>
+                        ${gameState.completedLevels[level.id] 
+                            ? '<span class="completed-badge"><span>✓</span><span>Completed</span></span>'
+                            : '<button class="start-btn" onclick="startLevel(' + level.id + '); event.stopPropagation();">Start Challenge</button>'
+                        }
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Start a level
+        function startLevel(levelId) {
+            const level = levels.find(l => l.id === levelId);
+            if (!level) return;
+            
+            gameState.currentLevel = level;
+            gameState.attempts = 20;
+            gameState.hintsUsed = 0;
+            gameState.maxHints = level.hints.length;
+            
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameScreen').classList.add('active');
+            
+            document.getElementById('gameLevelNum').textContent = level.id;
+            document.getElementById('gameTitle').textContent = level.title;
+            document.getElementById('gameDifficulty').textContent = level.difficulty.toUpperCase();
+            document.getElementById('gameDifficulty').className = `difficulty ${level.difficulty}`;
+            document.getElementById('gameCategory').textContent = level.category.toUpperCase();
+            document.getElementById('gameDescription').textContent = level.description;
+            document.getElementById('contextText').textContent = level.context;
+            document.getElementById('attemptsLeft').textContent = gameState.attempts;
+            document.getElementById('hintsUsed').textContent = gameState.hintsUsed;
+            document.getElementById('maxHints').textContent = gameState.maxHints;
+            document.getElementById('levelPoints').textContent = level.points;
+            document.getElementById('hintCount').textContent = gameState.hintsUsed + 1;
+            document.getElementById('hintTotal').textContent = gameState.maxHints;
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('hintDisplay').innerHTML = '';
+            document.getElementById('messageDisplay').innerHTML = '';
+            document.getElementById('explanationDisplay').innerHTML = '';
+            document.getElementById('gamePoints').textContent = gameState.totalPoints;
+            
+            updateHintButton();
+        }
+
+        // Check password
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value.toLowerCase().trim();
+            const level = gameState.currentLevel;
+            
+            if (!input) return;
+            
+            if (input === level.password.toLowerCase()) {
+                // Success!
+                const pointsEarned = Math.max(100, level.points - (gameState.hintsUsed * 20) - ((20 - gameState.attempts) * 10));
+                gameState.totalPoints += pointsEarned;
+                gameState.completedLevels[level.id] = true;
+                
+                showMessage(`🎉 Excellent work! You've mastered this concept and earned ${pointsEarned} points!`, 'success');
+                
+                if (level.explanation) {
+                    document.getElementById('explanationDisplay').innerHTML = `
+                        <div class="explanation-box">
+                            <div class="explanation-title">📚 Deep Dive</div>
+                            <div class="explanation-text">${level.explanation}</div>
+                        </div>
+                    `;
+                }
+                
+                setTimeout(() => {
+                    backToLevels();
+                }, 4000);
+            } else {
+                // Wrong answer
+                gameState.attempts--;
+                document.getElementById('attemptsLeft').textContent = gameState.attempts;
+                
+                if (gameState.attempts <= 0) {
+                    showMessage(`❌ Challenge failed! The answer was: ${level.password}<br><br>${level.explanation || ''}`, 'error');
+                    setTimeout(() => {
+                        backToLevels();
+                    }, 5000);
+                } else {
+                    showMessage(`❌ Incorrect answer. ${gameState.attempts} attempts remaining. Review the cryptographic context and try again!`, 'error');
+                }
+            }
+        }
+
+        // Show hint
+        function showHint() {
+            const level = gameState.currentLevel;
+            if (gameState.hintsUsed >= gameState.maxHints) return;
+            
+            const hint = level.hints[gameState.hintsUsed];
+            gameState.hintsUsed++;
+            
+            document.getElementById('hintsUsed').textContent = gameState.hintsUsed;
+            document.getElementById('hintCount').textContent = gameState.hintsUsed + 1;
+            
+            const hintDisplay = document.getElementById('hintDisplay');
+            hintDisplay.innerHTML += `<div class="hint-text"><strong>💡 Hint ${gameState.hintsUsed}:</strong> ${hint}</div>`;
+            
+            updateHintButton();
+        }
+
+        // Update hint button
+        function updateHintButton() {
+            const btn = document.getElementById('hintBtn');
+            if (gameState.hintsUsed >= gameState.maxHints) {
+                btn.disabled = true;
+                btn.textContent = '💡 All hints revealed';
+            }
+        }
+
+        // Show message
+        function showMessage(text, type) {
+            const display = document.getElementById('messageDisplay');
+            display.innerHTML = `<div class="message ${type}">${text}</div>`;
+        }
+
+        // Back to levels
+        function backToLevels() {
+            document.getElementById('mainMenu').style.display = 'block';
+            document.getElementById('gameScreen').classList.remove('active');
+            renderLevels();
+            updateTotalPoints();
+        }
+
+        // Update total points
+        function updateTotalPoints() {
+            document.getElementById('totalPoints').textContent = gameState.totalPoints;
+        }
+
+        // Enter key support
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            
+            document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+                    "Each letter is shifted 3 positions forward. To decrypt, shift back.",
+                    "K→H, H→E, O→L, O→L, R→O",
+                    "The answer is 'HELLO'"
+                ],
+                concepts: ["Caesar Cipher", "Shift Cipher", "Substitution"],
+                points: 500,
+                explanation: "Caesar cipher works by replacing each letter with another letter a fixed number of positions down the alphabet. With shift 3: A→D, B→E, C→F, etc. To decrypt, simply shift backwards."
+            },
+            {
+                id: 2,
+                title: "ROT13 Symmetry",
+                category: "classical",
+                difficulty: "beginner",
+                description: "Decrypt this ROT13 encoded message: 'PELCGBTENCUL'",
+                context: "ROT13 is a special case of Caesar cipher with a shift of 13. Its beauty lies in its symmetry - applying ROT13 twice returns the original text, making encryption and decryption use the same algorithm.",
+                password: "cryptography",
+                hints: [
+                    "ROT13 means rotate by 13 positions in the alphabet",
+                    "Each letter: C→P, R→E, Y→L, P→C, T→G, O→B...",
+                    "The plaintext is 'CRYPTOGRAPHY'"
+                ],
+                concepts: ["ROT13", "Symmetric Cipher", "Involution"],
+                points: 500,
+                explanation: "ROT13's shift of 13 is exactly half the alphabet (26 letters). This makes it self-inverse: encrypting and decrypting are the same operation. It's often used for hiding spoilers online, not for real security."
+            },
+            {
+                id: 3,
+                title: "Atbash Reflection",
+                category: "classical",
+                difficulty: "beginner",
+                description: "The Atbash cipher reverses the alphabet. Decode: 'XVB'",
+                context: "Atbash is a monoalphabetic substitution cipher originally used for the Hebrew alphabet. It reverses the alphabet: A↔Z, B↔Y, C↔X, etc. It's one of the oldest known ciphers, dating back to 500 BCE.",
+                password: "cba",
+                hints: [
+                    "A maps to Z, B to Y, C to X, and so on",
+                    "Reverse each letter's position: X→C, V→B, B→A",
+                    "Answer: 'CBA'"
+                ],
+                concepts: ["Atbash", "Monoalphabetic Substitution", "Reflection"],
+                points: 500,
+                explanation: "Atbash is perfectly symmetric - encrypting twice gives you back the original. In modern terms, it's a simple substitution where each letter is replaced by its 'mirror' in the alphabet."
+            },
+            {
+                id: 4,
+                title: "Vigenère's Key",
+                category: "classical",
+                difficulty: "intermediate",
+                description: "Using keyword 'KEY', decrypt: 'RIJVS' (Hint: Each letter of KEY shifts corresponding plaintext letters)",
+                context: "The Vigenère cipher was considered unbreakable for 300 years! It uses a keyword to create a polyalphabetic substitution. Each letter of the key determines the shift for corresponding plaintext letters. This was broken by Kasiski and Babbage in the 19th century.",
+                password: "hello",
+                hints: [
