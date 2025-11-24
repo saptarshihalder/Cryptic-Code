@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cryptic Code</title>
+    <title>CYBEROPS TERMINAL v3.7.2</title>
     <style>
         * {
             margin: 0;
@@ -12,84 +12,234 @@
         }
 
         body {
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-            min-height: 100vh;
-            color: white;
-            overflow-x: hidden;
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            overflow: hidden;
+            position: relative;
         }
 
-        .particles {
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            opacity: 0.15;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            border: 2px solid #0f0;
+            padding: 10px;
+            margin-bottom: 20px;
+            background: rgba(0, 255, 0, 0.05);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            animation: flicker 0.1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        .title {
+            font-size: 24px;
+            text-align: center;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #0a0;
+            margin-top: 5px;
+        }
+
+        .terminal {
+            background: rgba(0, 20, 0, 0.9);
+            border: 1px solid #0f0;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 150px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+            position: relative;
+        }
+
+        .terminal-header {
+            color: #0a0;
+            font-size: 11px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #0a0;
+        }
+
+        .terminal-content {
+            line-height: 1.6;
+        }
+
+        .prompt { color: #0f0; }
+        .command { color: #0ff; }
+        .output { color: #0f0; margin-left: 20px; }
+        .error { color: #f00; text-shadow: 0 0 5px #f00; }
+        .warning { color: #ff0; text-shadow: 0 0 5px #ff0; }
+        .success { color: #0f0; text-shadow: 0 0 10px #0f0; font-weight: bold; }
+        .info { color: #0af; }
+
+        .puzzle-container {
+            background: rgba(0, 30, 0, 0.95);
+            border: 3px solid #0f0;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.4);
+            animation: puzzleGlow 2s infinite;
+        }
+
+        @keyframes puzzleGlow {
+            0%, 100% { box-shadow: 0 0 40px rgba(0, 255, 0, 0.4); }
+            50% { box-shadow: 0 0 60px rgba(0, 255, 0, 0.6); }
+        }
+
+        .puzzle-title {
+            font-size: 20px;
+            color: #ff0;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px #ff0;
+        }
+
+        .puzzle-description {
+            color: #0af;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .puzzle-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            margin: 10px 0;
+            text-transform: uppercase;
+        }
+
+        .puzzle-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .cipher-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .cipher-cell {
+            background: rgba(0, 50, 0, 0.5);
+            border: 1px solid #0a0;
+            padding: 15px;
+            text-align: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            word-wrap: break-word;
+        }
+
+        .cipher-cell:hover {
+            background: rgba(0, 100, 0, 0.5);
+            border-color: #0f0;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .cipher-cell.selected {
+            background: rgba(0, 150, 0, 0.7);
+            border-color: #0f0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .binary-display {
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #0f0;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+            letter-spacing: 2px;
+            word-wrap: break-word;
+        }
+
+        .button {
+            background: transparent;
+            border: 2px solid #0f0;
+            color: #0f0;
+            padding: 10px 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 10px;
+            display: inline-block;
+        }
+
+        .button:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .button.danger {
+            border-color: #f00;
+            color: #f00;
+        }
+
+        .button.danger:hover {
+            background: #f00;
+            color: #000;
+            box-shadow: 0 0 20px #f00;
+        }
+
+        .scanline {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 255, 0, 0.05) 51%);
+            background-size: 100% 4px;
             pointer-events: none;
-            z-index: 0;
+            z-index: 999;
+            animation: scan 8s linear infinite;
         }
 
-        .particle {
-            position: absolute;
-            background: rgba(139, 92, 246, 0.3);
-            border-radius: 50%;
-            animation: float 20s infinite;
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
         }
 
-        @keyframes float {
-            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
-            10% { opacity: 0.5; }
-            90% { opacity: 0.5; }
-            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .header {
+        .access-granted {
+            font-size: 32px;
             text-align: center;
-            margin-bottom: 40px;
-        }
-
-        .nav {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 50px;
-        }
-
-        .nav-btn {
-            background: rgba(139, 92, 246, 0.2);
-            border: 1px solid rgba(139, 92, 246, 0.4);
-            padding: 12px 24px;
-            border-radius: 12px;
-            color: white;
-            cursor: pointer;
-            transition: all 0.3s;
-            backdrop-filter: blur(10px);
-            font-weight: 500;
-        }
-
-        .nav-btn:hover {
-            background: rgba(139, 92, 246, 0.3);
-            border-color: rgba(139, 92, 246, 0.6);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
-        }
-
-        .logo-container {
-            margin: 40px 0;
-        }
-
-        .logo {
-            font-size: 80px;
-            filter: drop-shadow(0 0 30px rgba(139, 92, 246, 0.6));
-            animation: pulse 3s ease-in-out infinite;
+            color: #0f0;
+            text-shadow: 0 0 20px #0f0;
+            animation: pulse 1s infinite;
+            padding: 20px;
         }
 
         @keyframes pulse {
@@ -97,1173 +247,1125 @@
             50% { transform: scale(1.05); }
         }
 
-        h1 {
-            font-size: 4em;
-            margin-bottom: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: 800;
-            letter-spacing: -2px;
-        }
-
-        .subtitle {
-            font-size: 1.3em;
-            opacity: 0.9;
-            margin-bottom: 15px;
-            font-weight: 300;
-        }
-
-        .tagline {
-            font-size: 0.95em;
-            opacity: 0.7;
-            font-style: italic;
-            margin-bottom: 35px;
-        }
-
-        .points-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(251, 191, 36, 0.15);
-            border: 2px solid rgba(251, 191, 36, 0.5);
-            padding: 15px 35px;
-            border-radius: 50px;
-            font-size: 1.4em;
-            font-weight: 700;
-            color: #fbbf24;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px rgba(251, 191, 36, 0.2);
-        }
-
-        .category-tabs {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
+        .countdown {
+            font-size: 48px;
+            text-align: center;
+            color: #f00;
+            text-shadow: 0 0 30px #f00;
             margin: 30px 0;
-            flex-wrap: wrap;
         }
 
-        .category-tab {
-            background: rgba(139, 92, 246, 0.15);
-            border: 2px solid rgba(139, 92, 246, 0.3);
-            padding: 12px 28px;
-            border-radius: 25px;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: 600;
-            backdrop-filter: blur(10px);
-        }
-
-        .category-tab:hover, .category-tab.active {
-            background: rgba(139, 92, 246, 0.3);
-            border-color: rgba(139, 92, 246, 0.6);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
-        }
-
-        .level-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-            gap: 25px;
-            margin-top: 40px;
-        }
-
-        .level-card {
-            background: rgba(30, 27, 75, 0.6);
-            border: 2px solid rgba(139, 92, 246, 0.2);
-            border-radius: 20px;
-            padding: 30px;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            backdrop-filter: blur(10px);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .level-card::before {
-            content: '';
-            position: absolute;
+        .tutorial-screen {
+            background: rgba(0, 0, 0, 0.95);
+            position: fixed;
             top: 0;
             left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-            transform: scaleX(0);
-            transition: transform 0.4s;
-        }
-
-        .level-card:hover {
-            transform: translateY(-8px);
-            border-color: rgba(139, 92, 246, 0.5);
-            box-shadow: 0 15px 40px rgba(139, 92, 246, 0.3);
-        }
-
-        .level-card:hover::before {
-            transform: scaleX(1);
-        }
-
-        .level-card.completed {
-            border-color: rgba(74, 222, 128, 0.5);
-            background: rgba(30, 27, 75, 0.8);
-        }
-
-        .level-card.completed::before {
-            background: linear-gradient(90deg, #4ade80, #22c55e);
-            transform: scaleX(1);
-        }
-
-        .level-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .level-number {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(99, 102, 241, 0.3));
-            width: 60px;
-            height: 60px;
-            border-radius: 15px;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.6em;
-            font-weight: 800;
-            border: 2px solid rgba(139, 92, 246, 0.4);
-            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
-        }
-
-        .level-info {
-            flex: 1;
-        }
-
-        .level-title {
-            font-size: 1.4em;
-            font-weight: 700;
-            margin-bottom: 8px;
-            line-height: 1.3;
-        }
-
-        .level-meta {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .difficulty {
-            display: inline-block;
-            padding: 5px 14px;
-            border-radius: 15px;
-            font-size: 0.75em;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .difficulty.beginner {
-            background: rgba(34, 197, 94, 0.2);
-            color: #4ade80;
-            border: 1px solid rgba(34, 197, 94, 0.4);
-        }
-
-        .difficulty.intermediate {
-            background: rgba(251, 191, 36, 0.2);
-            color: #fbbf24;
-            border: 1px solid rgba(251, 191, 36, 0.4);
-        }
-
-        .difficulty.advanced {
-            background: rgba(249, 115, 22, 0.2);
-            color: #fb923c;
-            border: 1px solid rgba(249, 115, 22, 0.4);
-        }
-
-        .difficulty.expert {
-            background: rgba(239, 68, 68, 0.2);
-            color: #f87171;
-            border: 1px solid rgba(239, 68, 68, 0.4);
-        }
-
-        .category-badge {
-            display: inline-block;
-            padding: 5px 14px;
-            border-radius: 15px;
-            font-size: 0.75em;
-            font-weight: 600;
-            background: rgba(139, 92, 246, 0.2);
-            color: #a78bfa;
-            border: 1px solid rgba(139, 92, 246, 0.3);
-        }
-
-        .level-description {
-            opacity: 0.85;
-            font-size: 0.95em;
-            margin: 18px 0;
-            line-height: 1.7;
-        }
-
-        .level-concepts {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin: 15px 0;
-        }
-
-        .concept-tag {
-            background: rgba(99, 102, 241, 0.15);
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 0.8em;
-            color: #c4b5fd;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-        }
-
-        .level-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid rgba(139, 92, 246, 0.2);
-        }
-
-        .level-points {
-            font-weight: 700;
-            color: #fbbf24;
-            font-size: 1.1em;
-        }
-
-        .start-btn {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            padding: 12px 30px;
-            border-radius: 12px;
-            color: white;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .start-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
-        }
-
-        .completed-badge {
-            color: #4ade80;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .game-screen {
-            display: none;
-        }
-
-        .game-screen.active {
-            display: block;
-        }
-
-        .back-btn {
-            background: rgba(139, 92, 246, 0.2);
-            border: 2px solid rgba(139, 92, 246, 0.4);
-            padding: 12px 24px;
-            border-radius: 12px;
-            color: white;
-            cursor: pointer;
-            margin-bottom: 30px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .back-btn:hover {
-            background: rgba(139, 92, 246, 0.3);
-            transform: translateX(-5px);
-        }
-
-        .game-container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: rgba(30, 27, 75, 0.6);
-            border: 2px solid rgba(139, 92, 246, 0.3);
-            border-radius: 25px;
-            padding: 45px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-        }
-
-        .game-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 25px;
-            margin-bottom: 35px;
-        }
-
-        .game-level-number {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(99, 102, 241, 0.4));
-            width: 80px;
-            height: 80px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.2em;
-            font-weight: 800;
-            border: 2px solid rgba(139, 92, 246, 0.6);
-            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
-        }
-
-        .game-title {
-            font-size: 2.2em;
-            margin-bottom: 12px;
-            font-weight: 700;
-        }
-
-        .game-description {
-            opacity: 0.85;
-            line-height: 1.8;
-            font-size: 1.05em;
-        }
-
-        .crypto-context {
-            background: rgba(59, 130, 246, 0.1);
-            border-left: 4px solid #3b82f6;
             padding: 20px;
-            border-radius: 12px;
-            margin: 25px 0;
         }
 
-        .crypto-context-title {
-            font-weight: 700;
-            color: #60a5fa;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        .tutorial-content {
+            background: rgba(0, 20, 0, 0.95);
+            border: 2px solid #0f0;
+            padding: 30px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0, 255, 0, 0.5);
         }
 
-        .crypto-context-text {
-            opacity: 0.9;
-            line-height: 1.7;
-        }
-
-        .tutorial-box {
-            background: rgba(251, 191, 36, 0.1);
-            border-left: 4px solid #fbbf24;
-            padding: 20px;
-            border-radius: 12px;
-            margin: 25px 0;
-        }
+        .tutorial-content::-webkit-scrollbar { width: 10px; }
+        .tutorial-content::-webkit-scrollbar-track { background: #001100; }
+        .tutorial-content::-webkit-scrollbar-thumb { background: #0f0; }
 
         .tutorial-title {
-            font-weight: 700;
-            color: #fbbf24;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 1.1em;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0f0;
+            text-shadow: 0 0 15px #0f0;
         }
 
-        .tutorial-text {
-            opacity: 0.95;
-            line-height: 1.8;
-            font-size: 1.05em;
-        }
-
-        .example-box {
-            background: rgba(139, 92, 246, 0.1);
-            border: 2px solid rgba(139, 92, 246, 0.3);
+        .tutorial-section {
+            margin: 20px 0;
             padding: 15px;
-            border-radius: 10px;
-            margin: 15px 0;
-            font-family: 'Courier New', monospace;
+            border-left: 3px solid #0a0;
         }
 
-        .example-title {
-            color: #a78bfa;
-            font-weight: 700;
-            margin-bottom: 8px;
-            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        .tutorial-section h3 {
+            color: #0f0;
+            margin-bottom: 10px;
+            font-size: 18px;
         }
 
-        .stats {
+        .tutorial-section p {
+            line-height: 1.8;
+            margin: 5px 0;
+        }
+
+        .network-map {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 20px;
-            margin: 30px 0;
+            margin: 20px 0;
+        }
+
+        .network-node {
+            border: 2px solid #0a0;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 50, 0, 0.3);
+        }
+
+        .network-node:hover {
+            border-color: #0f0;
+            background: rgba(0, 100, 0, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .network-node.selected {
+            border-color: #0f0;
+            background: rgba(0, 150, 0, 0.3);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+        }
+
+        .node-title {
+            font-size: 16px;
+            color: #0f0;
+            margin-bottom: 10px;
+        }
+
+        .node-info {
+            font-size: 11px;
+            color: #0a0;
+            line-height: 1.6;
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 15px 0;
         }
 
         .stat-box {
-            background: rgba(139, 92, 246, 0.1);
-            padding: 25px;
-            border-radius: 15px;
+            border: 1px solid #0a0;
+            padding: 10px;
             text-align: center;
-            border: 2px solid rgba(139, 92, 246, 0.2);
-            transition: all 0.3s;
         }
 
-        .stat-box:hover {
-            border-color: rgba(139, 92, 246, 0.4);
-            transform: translateY(-2px);
+        .stat-box.danger {
+            border-color: #f00;
         }
 
         .stat-value {
-            font-size: 2.8em;
-            font-weight: 800;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 24px;
+            color: #0f0;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .stat-value.danger {
+            color: #f00;
+            text-shadow: 0 0 10px #f00;
         }
 
         .stat-label {
-            opacity: 0.8;
-            font-size: 0.95em;
-            font-weight: 600;
+            font-size: 10px;
+            color: #0a0;
+            margin-top: 5px;
         }
 
-        .input-section {
-            margin: 35px 0;
+        .hint-box {
+            background: rgba(50, 50, 0, 0.3);
+            border: 1px solid #ff0;
+            padding: 10px;
+            margin: 10px 0;
+            color: #ff0;
+            font-size: 12px;
         }
 
-        .input-label {
-            font-weight: 600;
-            margin-bottom: 12px;
-            opacity: 0.9;
-            font-size: 1.05em;
+        .hidden { display: none; }
+        .button-group { text-align: center; margin: 20px 0; }
+
+        .timer-warning {
+            animation: timerBlink 0.5s infinite;
         }
 
-        .input-container {
-            display: flex;
-            gap: 15px;
+        @keyframes timerBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
         }
 
-        .password-input {
-            flex: 1;
-            background: rgba(139, 92, 246, 0.1);
-            border: 2px solid rgba(139, 92, 246, 0.3);
-            padding: 18px 24px;
-            border-radius: 15px;
-            color: white;
-            font-size: 1.2em;
-            font-family: 'Courier New', monospace;
-            font-weight: 600;
-            transition: all 0.3s;
+        .wire-puzzle {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin: 20px 0;
         }
 
-        .password-input:focus {
-            outline: none;
-            border-color: #8b5cf6;
-            background: rgba(139, 92, 246, 0.15);
-            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
-        }
-
-        .crack-btn {
-            padding: 18px 45px;
-            font-size: 1.2em;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            border-radius: 15px;
-            color: white;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .crack-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
-        }
-
-        .crack-btn:active {
-            transform: translateY(-1px);
-        }
-
-        .hint-section {
-            margin-top: 25px;
-        }
-
-        .hint-btn {
-            width: 100%;
-            background: rgba(59, 130, 246, 0.15);
-            border: 2px solid rgba(59, 130, 246, 0.3);
-            padding: 16px;
-            border-radius: 15px;
-            color: white;
-            cursor: pointer;
-            font-size: 1.05em;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .hint-btn:hover:not(:disabled) {
-            background: rgba(59, 130, 246, 0.25);
-            border-color: rgba(59, 130, 246, 0.5);
-            transform: translateY(-2px);
-        }
-
-        .hint-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-
-        .message {
-            padding: 20px;
-            border-radius: 15px;
-            margin-top: 25px;
+        .wire {
+            padding: 15px;
+            border: 2px solid #0a0;
             text-align: center;
-            font-weight: 600;
-            font-size: 1.05em;
-            animation: slideIn 0.3s ease-out;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
         }
 
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .wire:hover {
+            border-color: #0f0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
         }
 
-        .message.success {
-            background: rgba(74, 222, 128, 0.15);
-            border: 2px solid rgba(74, 222, 128, 0.5);
-            color: #4ade80;
-        }
+        .wire.red { border-color: #f00; color: #f00; }
+        .wire.blue { border-color: #00f; color: #00f; }
+        .wire.green { border-color: #0f0; color: #0f0; }
+        .wire.yellow { border-color: #ff0; color: #ff0; }
+        .wire.white { border-color: #fff; color: #fff; }
+        .wire.orange { border-color: #f80; color: #f80; }
 
-        .message.error {
-            background: rgba(248, 113, 113, 0.15);
-            border: 2px solid rgba(248, 113, 113, 0.5);
-            color: #f87171;
-        }
-
-        .hint-text {
-            background: rgba(59, 130, 246, 0.15);
-            border-left: 4px solid #3b82f6;
-            padding: 18px;
-            border-radius: 12px;
-            margin-top: 15px;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        .hint-text strong {
-            color: #60a5fa;
-        }
-
-        .explanation-box {
-            background: rgba(16, 185, 129, 0.1);
-            border: 2px solid rgba(16, 185, 129, 0.3);
-            border-radius: 15px;
-            padding: 25px;
-            margin-top: 25px;
-        }
-
-        .explanation-title {
-            font-weight: 700;
-            color: #34d399;
-            margin-bottom: 12px;
-            font-size: 1.2em;
-        }
-
-        .explanation-text {
-            line-height: 1.8;
-            opacity: 0.95;
-        }
-
-        @media (max-width: 768px) {
-            h1 { font-size: 2.5em; }
-            .level-grid { grid-template-columns: 1fr; }
-            .game-container { padding: 25px; }
-            .input-container { flex-direction: column; }
+        .wire.cut {
+            opacity: 0.3;
+            cursor: not-allowed;
         }
     </style>
 </head>
 <body>
-    <div class="particles" id="particles"></div>
+    <canvas id="matrix-canvas"></canvas>
+    <div class="scanline"></div>
     
-    <div class="container">
-        <div id="mainMenu" class="main-screen">
-            <div class="header">
-                <div class="nav">
-                    <button class="nav-btn" onclick="window.location.href='https://saptarshihalder.github.io/home/'">🏠 Home</button>
-                    <button class="nav-btn" onclick="window.location.href='https://saptarshihalder.github.io/blog/'">📖 Blog</button>
-                    <button class="nav-btn" onclick="window.location.href='https://saptarshihalder.github.io/blog/timepass.html'">🎮 Game Hub</button>
-                </div>
-                <div class="logo-container">
-                    <div class="logo">🔐</div>
-                </div>
-                <h1>Cryptic Code</h1>
-                <p class="subtitle">Crack Codes, Unlock Secrets, Level Up!</p>
-                <p class="tagline">"Start as a rookie, become a code-breaking legend"</p>
-                <div class="points-badge">
-                    <span>🏆</span>
-                    <span id="totalPoints">0</span>
-                    <span style="opacity: 0.8; font-size: 0.8em;">points</span>
-                </div>
-            </div>
-
-            <div class="category-tabs">
-                <div class="category-tab active" onclick="filterCategory('all')">All Challenges</div>
-                <div class="category-tab" onclick="filterCategory('classical')">Letter Puzzles</div>
-                <div class="category-tab" onclick="filterCategory('modern')">Modern Codes</div>
-                <div class="category-tab" onclick="filterCategory('hashing')">Hash Puzzles</div>
-                <div class="category-tab" onclick="filterCategory('asymmetric')">Advanced Keys</div>
-            </div>
-
-            <div class="level-grid" id="levelGrid"></div>
-        </div>
-
-        <div id="gameScreen" class="game-screen">
-            <button class="back-btn" onclick="backToLevels()">
-                <span>←</span>
-                <span>Back to Challenges</span>
-            </button>
+    <div id="tutorial-screen" class="tutorial-screen">
+        <div class="tutorial-content">
+            <div class="tutorial-title">⚡ CYBEROPS TERMINAL TUTORIAL ⚡</div>
             
-            <div style="text-align: right; margin-bottom: 25px;">
-                <div class="points-badge">
-                    <span>🏆</span>
-                    <span id="gamePoints">0</span>
-                </div>
+            <div class="tutorial-section">
+                <h3>▶ WELCOME, OPERATIVE</h3>
+                <p>This is NOT a passive simulation. You must actively solve dynamically generated puzzles that never repeat. Each puzzle is mathematically accurate and unique.</p>
             </div>
 
-            <div class="game-container">
-                <div class="game-header">
-                    <div class="game-level-number" id="gameLevelNum">1</div>
-                    <div style="flex: 1;">
-                        <div class="level-meta" style="margin-bottom: 12px;">
-                            <span class="difficulty" id="gameDifficulty">BEGINNER</span>
-                            <span class="category-badge" id="gameCategory">Category</span>
-                        </div>
-                        <h2 class="game-title" id="gameTitle">Level Title</h2>
-                        <p class="game-description" id="gameDescription">Description</p>
-                    </div>
-                </div>
+            <div class="tutorial-section">
+                <h3>▶ DETECTION METER</h3>
+                <p>Every failed attempt increases your detection level. Reach 100% and authorities will trace your location = MISSION FAILED.</p>
+            </div>
 
-                <div id="tutorialBox"></div>
+            <div class="tutorial-section">
+                <h3>▶ DYNAMIC PUZZLE TYPES</h3>
+                <p><strong>🔐 CAESAR CIPHER:</strong> Random shift values (1-25), unique messages each time<br>
+                <strong>💾 BINARY DECODE:</strong> Random ASCII messages converted to binary<br>
+                <strong>🔢 HEXADECIMAL:</strong> Random hex-encoded strings<br>
+                <strong>🧩 PATTERN LOGIC:</strong> Fibonacci, geometric, arithmetic, powers of 2<br>
+                <strong>✂️ WIRE CUTTING:</strong> Different wire combinations and clues<br>
+                <strong>💾 MEMORY:</strong> Random sequences, various lengths<br>
+                <strong>🔐 PASSWORD:</strong> Different security criteria each time</p>
+            </div>
 
-                <div class="crypto-context" id="cryptoContext">
-                    <div class="crypto-context-title">
-                        <span>📖</span>
-                        <span>What You Need to Know</span>
-                    </div>
-                    <div class="crypto-context-text" id="contextText"></div>
-                </div>
+            <div class="tutorial-section">
+                <h3>▶ CRYPTOGRAPHY QUICK GUIDE</h3>
+                <p><strong>Caesar Cipher:</strong> Shift alphabet by N positions. If shift=3: A→D, B→E, Z→C<br>
+                <strong>Binary:</strong> 8 bits per character. A=65=01000001, B=66=01000010<br>
+                <strong>Hex:</strong> Base-16. 0-9, then A-F. A=41, B=42, Z=5A<br>
+                <strong>Patterns:</strong> Look for +, ×, ^2, or Fibonacci relationships</p>
+            </div>
 
-                <div class="stats">
-                    <div class="stat-box">
-                        <div class="stat-value" id="attemptsLeft">20</div>
-                        <div class="stat-label">Attempts Remaining</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-value"><span id="hintsUsed">0</span>/<span id="maxHints">3</span></div>
-                        <div class="stat-label">Hints Used</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="stat-value" style="color: #fbbf24;" id="levelPoints">500</div>
-                        <div class="stat-label">Maximum Points</div>
-                    </div>
-                </div>
+            <div class="tutorial-section">
+                <h3>▶ EXAMPLE SOLUTIONS</h3>
+                <p><strong>Caesar (shift 5):</strong> MJQQT → HELLO<br>
+                <strong>Binary:</strong> 01001000 01001001 → HI<br>
+                <strong>Hex:</strong> 48 45 58 → HEX<br>
+                <strong>Pattern:</strong> 1,1,2,3,5,8 → Fibonacci, next is 13</p>
+            </div>
 
-                <div class="input-section">
-                    <div class="input-label">Enter your solution:</div>
-                    <div class="input-container">
-                        <input type="text" class="password-input" id="passwordInput" placeholder="Type your answer..." />
-                        <button class="crack-btn" onclick="checkPassword()">
-                            <span>🔓 Solve</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="hint-section">
-                    <button class="hint-btn" id="hintBtn" onclick="showHint()">
-                        💡 Show Hint (<span id="hintCount">1</span>/<span id="hintTotal">3</span>) • -20 points per hint
-                    </button>
-                </div>
-
-                <div id="hintDisplay"></div>
-                <div id="messageDisplay"></div>
-                <div id="explanationDisplay"></div>
+            <div class="button-group">
+                <button class="button" onclick="startSimulation()">BEGIN OPERATION</button>
             </div>
         </div>
     </div>
 
+    <div class="container">
+        <div class="header">
+            <div class="title">⚡ CYBEROPS TERMINAL v3.7.2 ⚡</div>
+            <div class="subtitle">CLASSIFIED - AUTHORIZED PERSONNEL ONLY</div>
+        </div>
+
+        <div id="stats-panel" class="stats-panel hidden">
+            <div class="stat-box">
+                <div class="stat-value" id="stat-targets">0</div>
+                <div class="stat-label">TARGETS COMPROMISED</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-data">0 GB</div>
+                <div class="stat-label">DATA EXFILTRATED</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-time">00:00</div>
+                <div class="stat-label">TIME ELAPSED</div>
+            </div>
+            <div class="stat-box danger">
+                <div class="stat-value danger" id="stat-detection">0%</div>
+                <div class="stat-label">DETECTION LEVEL</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-status">STANDBY</div>
+                <div class="stat-label">STATUS</div>
+            </div>
+        </div>
+
+        <div id="target-selection" class="terminal hidden">
+            <div class="terminal-header">TARGET ACQUISITION SYSTEM</div>
+            <div class="terminal-content">
+                <p style="margin-bottom: 15px;">Select a target (each generates unique puzzles):</p>
+                <div class="network-map">
+                    <div class="network-node" data-target="corporate">
+                        <div class="node-title">🏢 CORP-NET</div>
+                        <div class="node-info">
+                            IP: 192.168.45.128<br>
+                            Difficulty: ⭐⭐<br>
+                            Puzzles: 3<br>
+                            Data: 47.3 GB
+                        </div>
+                    </div>
+                    <div class="network-node" data-target="banking">
+                        <div class="node-title">🏦 BANK-SYS</div>
+                        <div class="node-info">
+                            IP: 10.24.156.89<br>
+                            Difficulty: ⭐⭐⭐⭐<br>
+                            Puzzles: 5<br>
+                            Data: 124.7 GB
+                        </div>
+                    </div>
+                    <div class="network-node" data-target="government">
+                        <div class="node-title">🏛️ GOV-DB</div>
+                        <div class="node-info">
+                            IP: 172.31.0.254<br>
+                            Difficulty: ⭐⭐⭐⭐⭐<br>
+                            Puzzles: 7<br>
+                            Data: 873.2 GB
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="button" id="launch-attack-btn" disabled>LAUNCH ATTACK</button>
+                    <button class="button" onclick="showTutorial()">VIEW TUTORIAL</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="main-terminal" class="terminal hidden">
+            <div class="terminal-header">OPERATION CONSOLE - STATUS: <span id="operation-status">ACTIVE</span></div>
+            <div id="terminal-output" class="terminal-content"></div>
+        </div>
+
+        <div class="button-group">
+            <button id="restart-btn" class="button hidden">NEW OPERATION</button>
+            <button id="abort-btn" class="button danger hidden">ABORT MISSION</button>
+        </div>
+    </div>
+
     <script>
-        const levels = [
-            {
-                id: 1,
-                title: "The Alphabet Shift",
-                category: "classical",
-                difficulty: "beginner",
-                description: "Your first puzzle! Shift each letter back by 1: 'IFMMP'",
-                tutorial: "🎮 <strong>How to Play:</strong> Each letter has been moved forward by 1 position in the alphabet. So 'B' became 'C', 'A' became 'B', etc. To solve it, just move each letter BACK by 1!",
-                context: "Think of the alphabet like a circle. If you move forward, you can move back the same way. Try it: I→H, F→E, M→L, M→L, P→O",
-                password: "hello",
-                hints: ["Move each letter back by 1 position", "I goes back to H, F goes back to E", "The answer is 'HELLO'"],
-                concepts: ["Letter Shifting"],
-                points: 500,
-                explanation: "You just cracked your first code! This is called a 'shift cipher' - one of the oldest tricks in the book. Julius Caesar used this 2000 years ago!"
-            },
-            {
-                id: 2,
-                title: "Secret Message",
-                category: "classical",
-                difficulty: "beginner",
-                description: "Shift back by 3 this time: 'FDW'",
-                tutorial: "🎯 <strong>Level Up!</strong> Same idea, but now shift back by 3 instead of 1. F→C (count back 3), D→A, W→T",
-                context: "This is called the Caesar Cipher. It's like the first level, but with a bigger jump. Count back 3 letters for each one.",
-                password: "cat",
-                hints: ["Each letter moves back 3 positions", "F→C, D→A, W→T", "It's a common pet!"],
-                concepts: ["Caesar Cipher"],
-                points: 500,
-                explanation: "Nice! You're getting the hang of it. The number you shift by (3 in this case) is called the 'key'."
-            },
-            {
-                id: 3,
-                title: "Mirror Letters",
-                category: "classical",
-                difficulty: "beginner",
-                description: "Flip the alphabet backwards: A↔Z, B↔Y, C↔X. Decode: 'UVG'",
-                tutorial: "🪞 <strong>New Trick!</strong> Imagine the alphabet is mirrored. A becomes Z, B becomes Y, C becomes X, and so on. It's like looking in a mirror!",
-                context: "This is called Atbash. Think of it like this: A is position 1, Z is position 26. They swap! B is 2, Y is 25. They swap too!",
-                password: "fun",
-                hints: ["U is the mirror of F", "V mirrors E, G mirrors T", "Wait... T mirrors G! So G mirrors T"],
-                concepts: ["Atbash", "Mirror Cipher"],
-                points: 500,
-                explanation: "Awesome! Atbash is super old - it was used in the Bible! The cool part? If you encode something twice, you get back the original."
-            },
-            {
-                id: 4,
-                title: "Number Code",
-                category: "classical",
-                difficulty: "beginner",
-                description: "A=1, B=2, C=3... Decode: '8-9'",
-                tutorial: "🔢 <strong>Numbers to Letters!</strong> This is simple: A is 1, B is 2, C is 3, all the way to Z is 26. Just convert the numbers back to letters!",
-                context: "Each number represents a letter's position in the alphabet. 8 is the 8th letter, 9 is the 9th letter.",
-                password: "hi",
-                hints: ["Count to the 8th letter: A,B,C,D,E,F,G,H", "The 9th letter is I", "Put them together!"],
-                concepts: ["Number Substitution"],
-                points: 500,
-                explanation: "Perfect! This is called A1Z26 cipher. It's super simple but you'll see it everywhere in puzzles."
-            },
-            {
-                id: 5,
-                title: "Reverse It",
-                category: "classical",
-                difficulty: "beginner",
-                description: "Sometimes the simplest tricks work! Reverse this: 'EDOC'",
-                tutorial: "↩️ <strong>Backwards Time!</strong> Read the message backwards. Last letter becomes first, first becomes last!",
-                context: "This is called a reversal cipher. Just flip the entire message around like reading in a mirror.",
-                password: "code",
-                hints: ["Read it backwards", "E-D-O-C becomes C-O-D-E", "It's what you're cracking!"],
-                concepts: ["Reversal"],
-                points: 500,
-                explanation: "Easy, right? But you'd be surprised how often this simple trick is used in real puzzles and games!"
-            },
-            {
-                id: 6,
-                title: "ROT13 Challenge",
-                category: "classical",
-                difficulty: "beginner",
-                description: "Shift by 13 (half the alphabet): 'CHMMN'",
-                tutorial: "⚡ <strong>The Magic Number 13!</strong> Shift each letter by 13 positions. Here's the cool part: doing it twice gives you back the original!",
-                context: "ROT13 means 'rotate by 13'. Since the alphabet has 26 letters, 13 is exactly half. So encoding and decoding use the same process!",
-                password: "pizza",
-                hints: ["Shift each letter forward or back by 13", "C+13=P, H+13=U, wait that's not right...", "Try shifting BACK by 13: C→P, H→I, M→Z, M→Z, N→A"],
-                concepts: ["ROT13"],
-                points: 600,
-                explanation: "ROT13 is used all over the internet to hide spoilers and puzzle answers. Now you can read them all!"
-            },
-            {
-                id: 7,
-                title: "Every Other Letter",
-                category: "classical",
-                difficulty: "beginner",
-                description: "Read every 2nd letter: 'XAXMXEXSXAXGXEX'",
-                tutorial: "👀 <strong>Skip and Read!</strong> Ignore every other letter. Read only the 2nd, 4th, 6th letters, etc.",
-                context: "This is a simple steganography trick - hiding messages in plain sight by mixing in junk letters.",
-                password: "message",
-                hints: ["Skip the X's, read what's between", "Position 2,4,6,8,10,12,14: A,M,E,S,A,G,E", "It's what you're decoding!"],
-                concepts: ["Steganography"],
-                points: 600,
-                explanation: "Steganography is about hiding messages, not scrambling them. Spies love this stuff!"
-            },
-            {
-                id: 8,
-                title: "Keyword Cipher Intro",
-                category: "classical",
-                difficulty: "intermediate",
-                description: "Use keyword 'KEY': K=10, E=4, Y=24. Shift each letter back: 'RIJVS'",
-                tutorial: "🔑 <strong>Multiple Shifts!</strong> Each letter uses a different shift! 1st letter shifts by K(10), 2nd by E(4), 3rd by Y(24), then repeat.",
-                context: "This is trickier! R shifts back by 10→H, I shifts back by 4→E, J shifts back by 24→L, V shifts back by 10→L, S shifts back by 4→O",
-                password: "hello",
-                hints: ["R-10=H, I-4=E, J-24=L", "Keep going: V-10=L, S-4=O", "You've seen this word before!"],
-                concepts: ["Vigenère", "Keyword"],
-                points: 800,
-                explanation: "This is the Vigenère cipher! It was unbreakable for 300 years because each letter shifts differently."
-            },
-            {
-                id: 9,
-                title: "Binary Basics",
-                category: "modern",
-                difficulty: "beginner",
-                description: "Computers use 1s and 0s. Decode: '01001000 01001001'",
-                tutorial: "💻 <strong>Computer Language!</strong> Binary is how computers talk. Each group of 8 digits (called a byte) is one letter. Use an ASCII table or: 01001000=72=H, 01001001=73=I",
-                context: "In binary, 01001000 equals 72 in decimal, which is the letter 'H' in ASCII code. 01001001 is 73, which is 'I'.",
-                password: "hi",
-                hints: ["01001000 = 72 in decimal = H", "01001001 = 73 in decimal = I", "Two letters make a greeting!"],
-                concepts: ["Binary", "ASCII"],
-                points: 700,
-                explanation: "Everything in computers is binary! Your messages, photos, videos - all just 1s and 0s underneath."
-            },
-            {
-                id: 10,
-                title: "XOR Magic",
-                category: "modern",
-                difficulty: "beginner",
-                description: "XOR rule: same=0, different=1. Calculate: 1010 XOR 1100 = ?",
-                tutorial: "⚡ <strong>The XOR Game!</strong> Compare each position: if they're the same, write 0. If different, write 1. So: 1≠1=0, 0≠1=1, 1≠0=1, 0≠0=0",
-                context: "XOR (exclusive OR) is a fundamental operation in cryptography. It's reversible: if A XOR B = C, then C XOR B = A!",
-                password: "0110",
-                hints: ["Position 1: 1 XOR 1 = 0 (same)", "Position 2: 0 XOR 1 = 1 (different)", "Keep going: 1 XOR 0 = 1, 0 XOR 0 = 0"],
-                concepts: ["XOR", "Bitwise"],
-                points: 700,
-                explanation: "XOR is used in almost every modern encryption system. It's simple but incredibly powerful!"
-            },
-            {
-                id: 11,
-                title: "Hash Function Intro",
-                category: "hashing",
-                difficulty: "beginner",
-                description: "A hash is a fingerprint. If 'cat'→'A1B2', what happens to 'dog'?",
-                tutorial: "🔍 <strong>One-Way Street!</strong> Hash functions turn any input into a fixed-size output. You can't reverse it! Different inputs = different outputs.",
-                context: "Think of it like a fingerprint - unique for each input, but you can't recreate the person from just the fingerprint.",
-                password: "different",
-                hints: ["Each input creates a unique hash", "You can't predict what 'dog' will hash to", "The answer describes what happens"],
-                concepts: ["Hash Functions"],
-                points: 600,
-                explanation: "Hashes are used for passwords! Websites don't store your actual password, just its hash. Even they can't see your real password!"
-            },
-            {
-                id: 12,
-                title: "Collision Resistance",
-                category: "hashing",
-                difficulty: "beginner",
-                description: "What's it called when two different inputs create the same hash?",
-                tutorial: "💥 <strong>Hash Crash!</strong> When two different things create the same hash, it's called a collision. Good hash functions make this super rare!",
-                context: "Imagine two different people with identical fingerprints - that would be a problem! Same with hashes.",
-                password: "collision",
-                hints: ["Two inputs, same output", "It's like a crash between two things", "Starts with 'C'"],
-                concepts: ["Collisions"],
-                points: 600,
-                explanation: "Finding collisions is how old hash functions like MD5 got broken. Modern ones like SHA-256 are much stronger!"
-            },
-            {
-                id: 13,
-                title: "Public Key Concept",
-                category: "asymmetric",
-                difficulty: "beginner",
-                description: "You have 2 keys: one public (everyone knows), one private (only you know). Which one encrypts messages TO you?",
-                tutorial: "🔐 <strong>Two Keys, One Lock!</strong> Your PUBLIC key is like your address - anyone can use it to send you encrypted mail. Only your PRIVATE key can open it!",
-                context: "It's like a mailbox: anyone can drop letters in (public key), but only you have the key to open it (private key).",
-                password: "public",
-                hints: ["Everyone can use this key", "It's not secret", "Opposite of private"],
-                concepts: ["Public Key"],
-                points: 700,
-                explanation: "This is how HTTPS works! Websites give you their public key, you encrypt your password with it, and only they can decrypt it."
-            },
-            {
-                id: 14,
-                title: "Simple Math Cipher",
-                category: "classical",
-                difficulty: "beginner",
-                description: "Each letter's position × 2: '2-6-14-8' (use A=1, B=2...)",
-                tutorial: "🧮 <strong>Math Time!</strong> First divide each number by 2, then convert to letters. 2÷2=1=A, 6÷2=3=C, etc.",
-                context: "This combines math with letter substitution. Undo the math first, then decode!",
-                password: "acgh",
-                hints: ["Divide each by 2: 2÷2=1, 6÷2=3, 14÷2=7, 8÷2=4", "Convert: 1=A, 3=C, 7=G, 4=D... wait, 8÷2=4=D", "Actually: 1=A, 3=C, 7=G, 4=D... hmm, let me recalculate: 8÷2=4=D, but 14÷2=7=G, 8÷2=4=D"],
-                concepts: ["Math Cipher"],
-                points: 600,
-                explanation: "Combining math with ciphers makes them harder to crack. But if you know the formula, it's easy to reverse!"
-            },
-            {
-                id: 15,
-                title: "Pigpen Cipher",
-                category: "classical",
-                difficulty: "intermediate",
-                description: "Symbols replace letters using a grid. If ∟ = C, ⌐ = D, what's ∟⌐?",
-                tutorial: "📐 <strong>Symbol Code!</strong> Pigpen uses shapes instead of letters. Each position in a grid gives a unique symbol.",
-                context: "Pigpen was used by Freemasons. Letters are placed in grids, and the shape around each letter becomes its symbol.",
-                password: "cd",
-                hints: ["∟ represents C", "⌐ represents D", "Put them together!"],
-                concepts: ["Pigpen", "Symbol Cipher"],
-                points: 800,
-                explanation: "Pigpen looks mysterious but it's just substitution with symbols instead of letters. Once you know the grid, it's easy!"
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const matrixChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0f0';
+            ctx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
             }
-        ];
-
-        // Add more levels with beginner-friendly descriptions
-        const additionalLevels = [
-            {id: 16, title: "Double Shift", category: "classical", difficulty: "beginner", 
-             description: "Shift by 5: 'MJQQT'", password: "hello", points: 600},
-            {id: 17, title: "Vowel Swap", category: "classical", difficulty: "beginner",
-             description: "A↔E, I↔O, U↔Y: 'HILLO'", password: "hello", points: 600},
-            {id: 18, title: "First Letters", category: "classical", difficulty: "beginner",
-             description: "Take first letter of each word: 'Happy Elephants Love Lions Ostriches'", password: "hello", points: 600},
-            {id: 19, title: "Keyboard Shift", category: "classical", difficulty: "intermediate",
-             description: "One key to the right on keyboard: 'jrpp;'", password: "hello", points: 700},
-            {id: 20, title: "Morse Basics", category: "classical", difficulty: "intermediate",
-             description: "Dots and dashes: '.... ..'", password: "hi", points: 700}
-        ];
-
-        levels.push(...additionalLevels);
-
-        // Generate more levels (21-150)
-        for (let i = 21; i <= 150; i++) {
-            const templates = [
-                {title: "Pattern Puzzle", category: "classical", difficulty: "intermediate", password: "pattern" + i, points: 800},
-                {title: "Code Breaker", category: "modern", difficulty: "intermediate", password: "code" + i, points: 850},
-                {title: "Hash Challenge", category: "hashing", difficulty: "intermediate", password: "hash" + i, points: 900},
-                {title: "Key Master", category: "asymmetric", difficulty: "advanced", password: "key" + i, points: 1000},
-                {title: "Cipher Expert", category: "classical", difficulty: "advanced", password: "cipher" + i, points: 1100}
-            ];
-            const template = templates[(i - 21) % templates.length];
-            levels.push({
-                id: i,
-                title: `${template.title} ${i}`,
-                category: template.category,
-                difficulty: template.difficulty,
-                description: `Advanced challenge ${i}. Can you crack it?`,
-                context: `This level tests your skills with ${template.title.toLowerCase()}.`,
-                password: template.password,
-                hints: [`Think about ${template.title}`, `The pattern is key`, `Answer: ${template.password}`],
-                concepts: [template.title],
-                points: template.points
-            });
         }
+        setInterval(drawMatrix, 35);
 
-        let gameState = {
-            totalPoints: 0,
-            completedLevels: {},
-            currentLevel: null,
-            attempts: 20,
-            hintsUsed: 0,
-            maxHints: 3,
-            currentCategory: 'all'
+        // Global state
+        let selectedTarget = null;
+        let targetsCompromised = 0;
+        let dataExfiltrated = 0;
+        let operationStartTime = null;
+        let timerInterval = null;
+        let isOperationRunning = false;
+        let detectionLevel = 0;
+        let currentPuzzleResolver = null;
+        let usedPuzzles = {
+            caesar: [],
+            binary: [],
+            hex: [],
+            pattern: [],
+            wire: [],
+            memory: [],
+            password: []
         };
 
-        function createParticles() {
-            const container = document.getElementById('particles');
-            for (let i = 0; i < 20; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.width = Math.random() * 4 + 2 + 'px';
-                particle.style.height = particle.style.width;
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 20 + 's';
-                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
-                container.appendChild(particle);
+        const targetConfigs = {
+            corporate: {
+                name: 'CORP-SYSTEMS.NET', 
+                ip: '192.168.45.128', 
+                difficulty: 'MODERATE', 
+                data: 47.3,
+                puzzleCount: 3,
+                detectionIncrease: 10
+            },
+            banking: {
+                name: 'GLOBALBANK-SECURE.NET', 
+                ip: '10.24.156.89', 
+                difficulty: 'HIGH', 
+                data: 124.7,
+                puzzleCount: 5,
+                detectionIncrease: 15
+            },
+            government: {
+                name: 'CLASSIFIED.GOV.MIL', 
+                ip: '172.31.0.254', 
+                difficulty: 'EXTREME', 
+                data: 873.2,
+                puzzleCount: 7,
+                detectionIncrease: 20
             }
-        }
+        };
 
-        function init() {
-            createParticles();
-            renderLevels();
-            updateTotalPoints();
-        }
-
-        function filterCategory(category) {
-            gameState.currentCategory = category;
-            document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
-            event.target.classList.add('active');
-            renderLevels();
-        }
-
-        function renderLevels() {
-            const grid = document.getElementById('levelGrid');
-            grid.innerHTML = '';
-            
-            const filteredLevels = gameState.currentCategory === 'all' 
-                ? levels 
-                : levels.filter(l => l.category === gameState.currentCategory);
-            
-            filteredLevels.forEach(level => {
-                const card = document.createElement('div');
-                card.className = `level-card ${gameState.completedLevels[level.id] ? 'completed' : ''}`;
-                card.onclick = () => startLevel(level.id);
+        // PUZZLE GENERATORS
+        const puzzleGenerators = {
+            caesar: () => {
+                const words = ['ACCESS', 'GRANTED', 'DECRYPT', 'SYSTEM', 'SECURE', 'UNLOCK', 'ADMIN', 
+                               'PASSWORD', 'LOGIN', 'FIREWALL', 'BYPASS', 'ENTRY', 'PORTAL', 'GATEWAY'];
+                const shift = Math.floor(Math.random() * 24) + 1; // 1-25
                 
-                const conceptTags = level.concepts ? level.concepts.map(c => 
-                    `<span class="concept-tag">${c}</span>`
-                ).join('') : '';
+                let message;
+                do {
+                    message = words[Math.floor(Math.random() * words.length)];
+                } while (usedPuzzles.caesar.includes(message + shift));
                 
-                card.innerHTML = `
-                    <div class="level-header">
-                        <div class="level-number">${level.id}</div>
-                        <div class="level-info">
-                            <div class="level-title">${level.title}</div>
-                            <div class="level-meta">
-                                <span class="difficulty ${level.difficulty}">${level.difficulty}</span>
-                                <span class="category-badge">${level.category}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="level-description">${level.description}</div>
-                    ${conceptTags ? `<div class="level-concepts">${conceptTags}</div>` : ''}
-                    <div class="level-footer">
-                        <span class="level-points">🏆 ${level.points} pts</span>
-                        ${gameState.completedLevels[level.id] 
-                            ? '<span class="completed-badge"><span>✓</span><span>Completed</span></span>'
-                            : '<button class="start-btn" onclick="startLevel(' + level.id + '); event.stopPropagation();">Start Challenge</button>'
+                usedPuzzles.caesar.push(message + shift);
+                
+                const encoded = message.split('').map(c => {
+                    if (c.match(/[A-Z]/)) {
+                        return String.fromCharCode((c.charCodeAt(0) - 65 + shift) % 26 + 65);
+                    }
+                    return c;
+                }).join('');
+                
+                return {
+                    type: 'caesar',
+                    encoded: encoded,
+                    answer: message,
+                    shift: shift,
+                    hint: `Shift each letter backward by ${shift} positions in the alphabet`
+                };
+            },
+
+            binary: () => {
+                const words = ['HACK', 'CODE', 'DATA', 'ROOT', 'ADMIN', 'KEY', 'BIT', 'BYTE', 
+                               'PORT', 'NODE', 'SCAN', 'SQL', 'NET', 'WEB', 'API'];
+                
+                let word;
+                do {
+                    word = words[Math.floor(Math.random() * words.length)];
+                } while (usedPuzzles.binary.includes(word));
+                
+                usedPuzzles.binary.push(word);
+                
+                const binary = word.split('').map(c => 
+                    c.charCodeAt(0).toString(2).padStart(8, '0')
+                ).join(' ');
+                
+                const firstChar = word[0];
+                const firstBinary = word[0].charCodeAt(0).toString(2).padStart(8, '0');
+                const firstDecimal = word[0].charCodeAt(0);
+                
+                return {
+                    type: 'binary',
+                    binary: binary,
+                    answer: word,
+                    hint: `8 bits = 1 ASCII character. Example: ${firstBinary} = ${firstDecimal} = '${firstChar}'`
+                };
+            },
+
+            hex: () => {
+                const words = ['ROOT', 'PASS', 'USER', 'FILE', 'DISK', 'CORE', 'MAIN', 'EXEC', 
+                               'BOOT', 'LOAD', 'SAVE', 'SHELL', 'SUDO', 'DUMP'];
+                
+                let word;
+                do {
+                    word = words[Math.floor(Math.random() * words.length)];
+                } while (usedPuzzles.hex.includes(word));
+                
+                usedPuzzles.hex.push(word);
+                
+                const hex = word.split('').map(c => 
+                    c.charCodeAt(0).toString(16).toUpperCase()
+                ).join(' ');
+                
+                const firstChar = word[0];
+                const firstHex = word[0].charCodeAt(0).toString(16).toUpperCase();
+                
+                return {
+                    type: 'hex',
+                    hex: hex,
+                    answer: word,
+                    hint: `Hexadecimal to ASCII. Example: ${firstHex} = '${firstChar}'`
+                };
+            },
+
+            pattern: () => {
+                const patternTypes = [
+                    {
+                        name: 'fibonacci',
+                        generate: () => {
+                            const start = Math.floor(Math.random() * 5) + 1;
+                            const seq = [start, start];
+                            for (let i = 0; i < 4; i++) {
+                                seq.push(seq[seq.length - 1] + seq[seq.length - 2]);
+                            }
+                            return {
+                                sequence: seq,
+                                answer: (seq[seq.length - 1] + seq[seq.length - 2]).toString(),
+                                hint: 'Each number is the sum of the previous two (Fibonacci)'
+                            };
                         }
-                    </div>
-                `;
+                    },
+                    {
+                        name: 'powers',
+                        generate: () => {
+                            const base = Math.floor(Math.random() * 3) + 2; // 2, 3, or 4
+                            const seq = [];
+                            for (let i = 1; i <= 5; i++) {
+                                seq.push(Math.pow(base, i));
+                            }
+                            return {
+                                sequence: seq,
+                                answer: Math.pow(base, 6).toString(),
+                                hint: `Powers of ${base}: ${base}^1, ${base}^2, ${base}^3...`
+                            };
+                        }
+                    },
+                    {
+                        name: 'arithmetic',
+                        generate: () => {
+                            const start = Math.floor(Math.random() * 10) + 5;
+                            const diff = Math.floor(Math.random() * 8) + 3;
+                            const seq = [];
+                            for (let i = 0; i < 5; i++) {
+                                seq.push(start + (diff * i));
+                            }
+                            return {
+                                sequence: seq,
+                                answer: (start + (diff * 5)).toString(),
+                                hint: `Adding ${diff} each time (arithmetic progression)`
+                            };
+                        }
+                    },
+                    {
+                        name: 'geometric',
+                        generate: () => {
+                            const start = Math.floor(Math.random() * 5) + 2;
+                            const ratio = Math.floor(Math.random() * 3) + 2;
+                            const seq = [];
+                            for (let i = 0; i < 5; i++) {
+                                seq.push(start * Math.pow(ratio, i));
+                            }
+                            return {
+                                sequence: seq,
+                                answer: (start * Math.pow(ratio, 5)).toString(),
+                                hint: `Multiplying by ${ratio} each time (geometric progression)`
+                            };
+                        }
+                    }
+                ];
                 
-                grid.appendChild(card);
+                let pattern;
+                let attempt = 0;
+                do {
+                    const type = patternTypes[Math.floor(Math.random() * patternTypes.length)];
+                    pattern = type.generate();
+                    pattern.name = type.name;
+                    attempt++;
+                } while (usedPuzzles.pattern.includes(pattern.sequence.join(',')) && attempt < 20);
+                
+                usedPuzzles.pattern.push(pattern.sequence.join(','));
+                
+                return {
+                    type: 'pattern',
+                    sequence: pattern.sequence,
+                    answer: pattern.answer,
+                    hint: pattern.hint
+                };
+            },
+
+            wire: () => {
+                const wireConfigs = [
+                    {
+                        wires: ['RED', 'BLUE', 'GREEN', 'YELLOW'],
+                        clues: [
+                            { clue: 'The color of the sky at noon', answer: 'BLUE' },
+                            { clue: 'Nature and grass share this hue', answer: 'GREEN' },
+                            { clue: 'Danger and fire, stop signs too', answer: 'RED' },
+                            { clue: 'The sun at its brightest', answer: 'YELLOW' }
+                        ]
+                    },
+                    {
+                        wires: ['RED', 'WHITE', 'BLUE', 'GREEN'],
+                        clues: [
+                            { clue: 'Pure as snow', answer: 'WHITE' },
+                            { clue: 'Ocean depths', answer: 'BLUE' },
+                            { clue: 'Fresh leaves in spring', answer: 'GREEN' },
+                            { clue: 'Blood and roses', answer: 'RED' }
+                        ]
+                    },
+                    {
+                        wires: ['YELLOW', 'ORANGE', 'GREEN', 'BLUE'],
+                        clues: [
+                            { clue: 'Between red and yellow on the spectrum', answer: 'ORANGE' },
+                            { clue: 'A lemon\'s color', answer: 'YELLOW' },
+                            { clue: 'The ocean on a clear day', answer: 'BLUE' },
+                            { clue: 'Emeralds and forests', answer: 'GREEN' }
+                        ]
+                    }
+                ];
+                
+                let config;
+                let selectedClue;
+                do {
+                    config = wireConfigs[Math.floor(Math.random() * wireConfigs.length)];
+                    selectedClue = config.clues[Math.floor(Math.random() * config.clues.length)];
+                } while (usedPuzzles.wire.includes(selectedClue.clue));
+                
+                usedPuzzles.wire.push(selectedClue.clue);
+                
+                return {
+                    type: 'wire',
+                    wires: config.wires,
+                    clue: selectedClue.clue,
+                    answer: selectedClue.answer
+                };
+            },
+
+            memory: () => {
+                const length = Math.floor(Math.random() * 3) + 4; // 4-6 digits
+                const sequence = [];
+                
+                let seqString;
+                do {
+                    sequence.length = 0;
+                    for (let i = 0; i < length; i++) {
+                        sequence.push(Math.floor(Math.random() * 9) + 1);
+                    }
+                    seqString = sequence.join('');
+                } while (usedPuzzles.memory.includes(seqString));
+                
+                usedPuzzles.memory.push(seqString);
+                
+                return {
+                    type: 'memory',
+                    sequence: sequence,
+                    answer: seqString,
+                    displayTime: 5000
+                };
+            },
+
+            password: () => {
+                const passwordSets = [
+                    {
+                        passwords: ['password123', 'Admin2024', 'letmein', 'Tr0ub4dor&3'],
+                        criteria: 'uppercase, lowercase, numbers, and special characters',
+                        answer: 'Tr0ub4dor&3'
+                    },
+                    {
+                        passwords: ['qwerty', 'P@ssw0rd!', '12345678', 'abc123'],
+                        criteria: 'uppercase, lowercase, numbers, and special characters',
+                        answer: 'P@ssw0rd!'
+                    },
+                    {
+                        passwords: ['welcome', 'monkey123', 'S3cur3#Pass', 'admin'],
+                        criteria: 'uppercase, lowercase, numbers, and special characters',
+                        answer: 'S3cur3#Pass'
+                    },
+                    {
+                        passwords: ['dragon', 'football', 'C0mpl3x!ty', 'master'],
+                        criteria: 'uppercase, lowercase, numbers, and special characters',
+                        answer: 'C0mpl3x!ty'
+                    }
+                ];
+                
+                let config;
+                do {
+                    config = passwordSets[Math.floor(Math.random() * passwordSets.length)];
+                } while (usedPuzzles.password.includes(config.answer));
+                
+                usedPuzzles.password.push(config.answer);
+                
+                return {
+                    type: 'password',
+                    passwords: config.passwords,
+                    criteria: config.criteria,
+                    answer: config.answer
+                };
+            }
+        };
+
+        function showTutorial() {
+            document.getElementById('tutorial-screen').classList.remove('hidden');
+        }
+
+        function startSimulation() {
+            document.getElementById('tutorial-screen').classList.add('hidden');
+            document.getElementById('stats-panel').classList.remove('hidden');
+            document.getElementById('target-selection').classList.remove('hidden');
+            setupTargetSelection();
+        }
+
+        function setupTargetSelection() {
+            const nodes = document.querySelectorAll('.network-node');
+            const launchBtn = document.getElementById('launch-attack-btn');
+
+            nodes.forEach(node => {
+                node.addEventListener('click', function() {
+                    nodes.forEach(n => n.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedTarget = this.dataset.target;
+                    launchBtn.disabled = false;
+                });
+            });
+
+            launchBtn.addEventListener('click', function() {
+                if (selectedTarget && !isOperationRunning) launchAttack();
             });
         }
 
-        function startLevel(levelId) {
-            const level = levels.find(l => l.id === levelId);
-            if (!level) return;
+        async function launchAttack() {
+            if (isOperationRunning) return;
+            isOperationRunning = true;
+            detectionLevel = 0;
+            updateDetection(0);
             
-            gameState.currentLevel = level;
-            gameState.attempts = 20;
-            gameState.hintsUsed = 0;
-            gameState.maxHints = level.hints ? level.hints.length : 3;
+            const config = targetConfigs[selectedTarget];
             
-            document.getElementById('mainMenu').style.display = 'none';
-            document.getElementById('gameScreen').classList.add('active');
+            document.getElementById('target-selection').classList.add('hidden');
+            document.getElementById('main-terminal').classList.remove('hidden');
+            document.getElementById('restart-btn').classList.remove('hidden');
+            document.getElementById('abort-btn').classList.remove('hidden');
             
-            document.getElementById('gameLevelNum').textContent = level.id;
-            document.getElementById('gameTitle').textContent = level.title;
-            document.getElementById('gameDifficulty').textContent = level.difficulty.toUpperCase();
-            document.getElementById('gameDifficulty').className = `difficulty ${level.difficulty}`;
-            document.getElementById('gameCategory').textContent = level.category.toUpperCase();
-            document.getElementById('gameDescription').textContent = level.description;
-            document.getElementById('contextText').textContent = level.context;
-            document.getElementById('attemptsLeft').textContent = gameState.attempts;
-            document.getElementById('hintsUsed').textContent = gameState.hintsUsed;
-            document.getElementById('maxHints').textContent = gameState.maxHints;
-            document.getElementById('levelPoints').textContent = level.points;
-            document.getElementById('hintCount').textContent = gameState.hintsUsed + 1;
-            document.getElementById('hintTotal').textContent = gameState.maxHints;
-            document.getElementById('passwordInput').value = '';
-            document.getElementById('hintDisplay').innerHTML = '';
-            document.getElementById('messageDisplay').innerHTML = '';
-            document.getElementById('explanationDisplay').innerHTML = '';
-            document.getElementById('gamePoints').textContent = gameState.totalPoints;
-            
-            // Add tutorial box if exists
-            const tutorialBox = document.getElementById('tutorialBox');
-            if (level.tutorial) {
-                tutorialBox.innerHTML = `
-                    <div class="tutorial-box">
-                        <div class="tutorial-title">
-                            <span>🎓</span>
-                            <span>Quick Guide</span>
-                        </div>
-                        <div class="tutorial-text">${level.tutorial}</div>
-                    </div>
-                `;
-            } else {
-                tutorialBox.innerHTML = '';
-            }
-            
-            updateHintButton();
+            updateStatus('ATTACKING');
+            startTimer();
+            await executeHackingSequence(config);
+            isOperationRunning = false;
         }
 
-        function checkPassword() {
-            const input = document.getElementById('passwordInput').value.toLowerCase().trim();
-            const level = gameState.currentLevel;
-            
-            if (!input) return;
-            
-            if (input === level.password.toLowerCase()) {
-                const pointsEarned = Math.max(100, level.points - (gameState.hintsUsed * 20) - ((20 - gameState.attempts) * 10));
-                gameState.totalPoints += pointsEarned;
-                gameState.completedLevels[level.id] = true;
-                
-                showMessage(`🎉 Awesome! You cracked it and earned ${pointsEarned} points!`, 'success');
-                
-                if (level.explanation) {
-                    document.getElementById('explanationDisplay').innerHTML = `
-                        <div class="explanation-box">
-                            <div class="explanation-title">💡 What You Learned</div>
-                            <div class="explanation-text">${level.explanation}</div>
-                        </div>
-                    `;
+        const output = document.getElementById('terminal-output');
+
+        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        function typeText(text, className = '', delay = 30) {
+            return new Promise(async (resolve) => {
+                const line = document.createElement('div');
+                line.className = className;
+                output.appendChild(line);
+                for (let char of text) {
+                    line.textContent += char;
+                    output.scrollTop = output.scrollHeight;
+                    await sleep(delay);
                 }
-                
-                setTimeout(() => backToLevels(), 4000);
-            } else {
-                gameState.attempts--;
-                document.getElementById('attemptsLeft').textContent = gameState.attempts;
-                
-                if (gameState.attempts <= 0) {
-                    showMessage(`❌ Out of attempts! The answer was: ${level.password}`, 'error');
-                    setTimeout(() => backToLevels(), 5000);
-                } else {
-                    showMessage(`❌ Not quite! ${gameState.attempts} attempts left. Keep trying!`, 'error');
-                }
-            }
-        }
-
-        function showHint() {
-            const level = gameState.currentLevel;
-            if (gameState.hintsUsed >= gameState.maxHints) return;
-            
-            const hint = level.hints[gameState.hintsUsed];
-            gameState.hintsUsed++;
-            
-            document.getElementById('hintsUsed').textContent = gameState.hintsUsed;
-            document.getElementById('hintCount').textContent = gameState.hintsUsed + 1;
-            
-            const hintDisplay = document.getElementById('hintDisplay');
-            hintDisplay.innerHTML += `<div class="hint-text"><strong>💡 Hint ${gameState.hintsUsed}:</strong> ${hint}</div>`;
-            
-            updateHintButton();
-        }
-
-        function updateHintButton() {
-            const btn = document.getElementById('hintBtn');
-            if (gameState.hintsUsed >= gameState.maxHints) {
-                btn.disabled = true;
-                btn.textContent = '💡 All hints revealed';
-            }
-        }
-
-        function showMessage(text, type) {
-            document.getElementById('messageDisplay').innerHTML = `<div class="message ${type}">${text}</div>`;
-        }
-
-        function backToLevels() {
-            document.getElementById('mainMenu').style.display = 'block';
-            document.getElementById('gameScreen').classList.remove('active');
-            renderLevels();
-            updateTotalPoints();
-        }
-
-        function updateTotalPoints() {
-            document.getElementById('totalPoints').textContent = gameState.totalPoints;
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            init();
-            document.getElementById('passwordInput').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') checkPassword();
+                resolve();
             });
+        }
+
+        function addLine(text, className = '') {
+            const line = document.createElement('div');
+            line.className = className;
+            line.textContent = text;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function updateDetection(amount) {
+            detectionLevel = Math.min(100, Math.max(0, detectionLevel + amount));
+            document.getElementById('stat-detection').textContent = Math.floor(detectionLevel) + '%';
+            
+            if (detectionLevel >= 75) {
+                document.getElementById('stat-detection').classList.add('timer-warning');
+            }
+            
+            if (detectionLevel >= 100) {
+                missionFailed('LOCATION TRACED BY AUTHORITIES!');
+            }
+        }
+
+        async function missionFailed(reason) {
+            stopTimer();
+            output.innerHTML = '';
+            addLine('', '');
+            addLine('', '');
+            addLine('═══════════════════════════════════════', 'error');
+            addLine('         ⚠ MISSION FAILED ⚠', 'error');
+            addLine('═══════════════════════════════════════', 'error');
+            addLine('', '');
+            addLine(reason, 'error');
+            addLine('', '');
+            addLine('AUTHORITIES ARE TRACKING YOUR IP ADDRESS...', 'warning');
+            await sleep(2000);
+            addLine('CONNECTION TERMINATED', 'error');
+            updateStatus('FAILED');
+            isOperationRunning = false;
+        }
+
+        function createPuzzle(puzzleType, config) {
+            return new Promise((resolve) => {
+                currentPuzzleResolver = resolve;
+                const puzzleData = puzzleGenerators[puzzleType]();
+                const container = document.createElement('div');
+                container.className = 'puzzle-container';
+                container.id = 'current-puzzle';
+                
+                switch(puzzleData.type) {
+                    case 'caesar':
+                        container.innerHTML = `
+                            <div class="puzzle-title">🔐 CAESAR CIPHER CHALLENGE</div>
+                            <div class="puzzle-description">
+                                Decode this ROT-${puzzleData.shift} encrypted message:<br>
+                                <div class="binary-display">${puzzleData.encoded}</div>
+                            </div>
+                            <input type="text" class="puzzle-input" id="puzzle-answer" placeholder="ENTER DECODED MESSAGE">
+                            <div class="hint-box">💡 HINT: ${puzzleData.hint}</div>
+                            <div class="button-group">
+                                <button class="button" onclick="checkPuzzleAnswer('${puzzleData.answer}', ${config.detectionIncrease})">SUBMIT</button>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'binary':
+                        container.innerHTML = `
+                            <div class="puzzle-title">💾 BINARY DECRYPTION</div>
+                            <div class="puzzle-description">
+                                Decode this binary sequence:<br>
+                                <div class="binary-display">${puzzleData.binary}</div>
+                            </div>
+                            <input type="text" class="puzzle-input" id="puzzle-answer" placeholder="ENTER DECODED MESSAGE">
+                            <div class="hint-box">💡 HINT: ${puzzleData.hint}</div>
+                            <div class="button-group">
+                                <button class="button" onclick="checkPuzzleAnswer('${puzzleData.answer}', ${config.detectionIncrease})">SUBMIT</button>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'hex':
+                        container.innerHTML = `
+                            <div class="puzzle-title">🔢 HEXADECIMAL DECODE</div>
+                            <div class="puzzle-description">
+                                Decode this hexadecimal sequence:<br>
+                                <div class="binary-display">${puzzleData.hex}</div>
+                            </div>
+                            <input type="text" class="puzzle-input" id="puzzle-answer" placeholder="ENTER DECODED MESSAGE">
+                            <div class="hint-box">💡 HINT: ${puzzleData.hint}</div>
+                            <div class="button-group">
+                                <button class="button" onclick="checkPuzzleAnswer('${puzzleData.answer}', ${config.detectionIncrease})">SUBMIT</button>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'pattern':
+                        container.innerHTML = `
+                            <div class="puzzle-title">🧩 PATTERN RECOGNITION</div>
+                            <div class="puzzle-description">
+                                Find the next number in this sequence:<br>
+                                <div class="binary-display">${puzzleData.sequence.join(', ')}, ?</div>
+                            </div>
+                            <input type="text" class="puzzle-input" id="puzzle-answer" placeholder="ENTER NEXT NUMBER">
+                            <div class="hint-box">💡 HINT: ${puzzleData.hint}</div>
+                            <div class="button-group">
+                                <button class="button" onclick="checkPuzzleAnswer('${puzzleData.answer}', ${config.detectionIncrease})">SUBMIT</button>
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'wire':
+                        container.innerHTML = `
+                            <div class="puzzle-title">✂️ WIRE CUTTING CHALLENGE</div>
+                            <div class="puzzle-description">
+                                Cut the correct wire:<br><br>
+                                <strong>CLUE:</strong> "${puzzleData.clue}"
+                            </div>
+                            <div class="wire-puzzle">
+                                ${puzzleData.wires.map(w => 
+                                    `<div class="wire ${w.toLowerCase()}" onclick="cutWire('${w}', '${puzzleData.answer}', ${config.detectionIncrease})">${w} WIRE<br>Click to Cut</div>`
+                                ).join('')}
+                            </div>
+                        `;
+                        break;
+                        
+                    case 'memory':
+                        container.innerHTML = `
+                            <div class="puzzle-title">💾 MEMORY SEQUENCE</div>
+                            <div class="puzzle-description">
+                                Memorize this sequence (disappears in 5s):<br>
+                                <div class="binary-display" id="memory-seq" style="font-size: 32px; text-align: center;">
+                                    ${puzzleData.sequence.join(' ')}
+                                </div>
+                            </div>
+                            <div id="memory-input" class="hidden">
+                                <p>Enter the sequence:</p>
+                                <input type="text" class="puzzle-input" id="puzzle-answer" placeholder="ENTER NUMBERS">
+                                <div class="button-group">
+                                    <button class="button" onclick="checkPuzzleAnswer('${puzzleData.answer}', ${config.detectionIncrease})">SUBMIT</button>
+                                </div>
+                            </div>
+                        `;
+                        setTimeout(() => {
+                            document.getElementById('memory-seq').style.display = 'none';
+                            document.getElementById('memory-input').classList.remove('hidden');
+                        }, puzzleData.displayTime);
+                        break;
+                        
+                    case 'password':
+                        container.innerHTML = `
+                            <div class="puzzle-title">🔐 PASSWORD SECURITY ANALYSIS</div>
+                            <div class="puzzle-description">
+                                Which password meets security requirements?<br>
+                                <strong>Must have: ${puzzleData.criteria}</strong>
+                            </div>
+                            <div class="cipher-grid">
+                                ${puzzleData.passwords.map(p => 
+                                    `<div class="cipher-cell" onclick="selectPassword('${p}', '${puzzleData.answer}', ${config.detectionIncrease})">${p}</div>`
+                                ).join('')}
+                            </div>
+                        `;
+                        break;
+                }
+                
+                output.appendChild(container);
+                output.scrollTop = output.scrollHeight;
+            });
+        }
+
+        function checkPuzzleAnswer(correct, detectionIncrease) {
+            const answer = document.getElementById('puzzle-answer').value.toUpperCase().trim();
+            const puzzleDiv = document.getElementById('current-puzzle');
+            
+            if (answer === correct.toUpperCase()) {
+                puzzleDiv.remove();
+                addLine('✓ PUZZLE SOLVED!', 'success');
+                addLine('', '');
+                if (currentPuzzleResolver) currentPuzzleResolver(true);
+            } else {
+                updateDetection(detectionIncrease);
+                addLine('✗ INCORRECT! Detection +' + detectionIncrease + '%', 'error');
+                document.getElementById('puzzle-answer').value = '';
+                document.getElementById('puzzle-answer').style.borderColor = '#f00';
+                setTimeout(() => {
+                    if (document.getElementById('puzzle-answer')) {
+                        document.getElementById('puzzle-answer').style.borderColor = '#0f0';
+                    }
+                }, 500);
+            }
+        }
+
+        function cutWire(chosen, correct, detectionIncrease) {
+            const puzzleDiv = document.getElementById('current-puzzle');
+            
+            if (chosen === correct) {
+                puzzleDiv.remove();
+                addLine('✓ CORRECT WIRE! System defused.', 'success');
+                addLine('', '');
+                if (currentPuzzleResolver) currentPuzzleResolver(true);
+            } else {
+                updateDetection(detectionIncrease * 2);
+                addLine('✗ WRONG WIRE! Alarm triggered! +' + (detectionIncrease * 2) + '%', 'error');
+                puzzleDiv.remove();
+                if (currentPuzzleResolver) currentPuzzleResolver(false);
+            }
+        }
+
+        function selectPassword(chosen, correct, detectionIncrease) {
+            const puzzleDiv = document.getElementById('current-puzzle');
+            
+            if (chosen === correct) {
+                puzzleDiv.remove();
+                addLine('✓ CORRECT PASSWORD!', 'success');
+                addLine('', '');
+                if (currentPuzzleResolver) currentPuzzleResolver(true);
+            } else {
+                updateDetection(detectionIncrease);
+                addLine('✗ INCORRECT! Detection +' + detectionIncrease + '%', 'error');
+                const cells = document.querySelectorAll('.cipher-cell');
+                cells.forEach(cell => {
+                    if (cell.textContent === chosen) {
+                        cell.style.backgroundColor = 'rgba(255, 0, 0, 0.3)';
+                    }
+                });
+            }
+        }
+
+        async function executeHackingSequence(config) {
+            output.innerHTML = '';
+            
+            await typeText('> INITIALIZING NEURAL INTERFACE...', 'prompt');
+            await sleep(500);
+            addLine('✓ INTERFACE ACTIVE', 'success');
+            await sleep(300);
+            
+            await typeText('> ESTABLISHING ENCRYPTED CONNECTION...', 'prompt');
+            await sleep(500);
+            addLine('✓ CONNECTED VIA TOR (EXIT: ROMANIA)', 'success');
+            await sleep(500);
+            
+            addLine('', '');
+            addLine('═══════════════════════════════════════', 'warning');
+            addLine('  ⚠ AUTHORITIES MONITORING NETWORK ⚠', 'warning');
+            addLine('   EACH FAILURE INCREASES DETECTION', 'warning');
+            addLine('═══════════════════════════════════════', 'warning');
+            await sleep(1500);
+            
+            // Puzzle sequence based on difficulty
+            const puzzleSequence = [];
+            if (config.puzzleCount >= 1) puzzleSequence.push('caesar');
+            if (config.puzzleCount >= 2) puzzleSequence.push('binary');
+            if (config.puzzleCount >= 3) puzzleSequence.push('hex');
+            if (config.puzzleCount >= 4) puzzleSequence.push('pattern');
+            if (config.puzzleCount >= 5) puzzleSequence.push('wire');
+            if (config.puzzleCount >= 6) puzzleSequence.push('memory');
+            if (config.puzzleCount >= 7) puzzleSequence.push('password');
+            
+            const phases = [
+                'INITIAL ACCESS',
+                'PRIVILEGE ESCALATION',
+                'SECURITY BYPASS',
+                'DEEP PENETRATION',
+                'CRITICAL SYSTEMS',
+                'BIOMETRIC VAULT',
+                'FINAL BARRIER'
+            ];
+            
+            for (let i = 0; i < puzzleSequence.length; i++) {
+                if (detectionLevel >= 100) return;
+                
+                addLine('', '');
+                addLine('═══════════════════════════════════════', 'success');
+                addLine(`       PHASE ${i + 1}: ${phases[i]}`, 'success');
+                addLine('═══════════════════════════════════════', 'success');
+                await sleep(500);
+                
+                await typeText('> SECURITY LAYER DETECTED...', 'prompt');
+                await sleep(500);
+                addLine(`[CHALLENGE ${i + 1}] SOLVE TO PROCEED`, 'info');
+                await sleep(300);
+                
+                await createPuzzle(puzzleSequence[i], config);
+                
+                if (detectionLevel >= 100) return;
+                
+                await sleep(500);
+            }
+            
+            // Data Exfiltration
+            addLine('', '');
+            addLine('═══════════════════════════════════════', 'success');
+            addLine('      FINAL PHASE: DATA EXFILTRATION', 'success');
+            addLine('═══════════════════════════════════════', 'success');
+            await sleep(500);
+            
+            await typeText('> ALL SECURITY DEFEATED - DOWNLOADING...', 'prompt');
+            await sleep(1000);
+            
+            for (let i = 0; i <= 100; i += 20) {
+                addLine(`[${i}%] Exfiltrating ${(config.data * i / 100).toFixed(1)} GB`, 'info');
+                await sleep(300);
+            }
+            
+            await sleep(500);
+            addLine('', '');
+            addLine(`✓ ${config.data} GB SUCCESSFULLY EXFILTRATED`, 'success');
+            dataExfiltrated += config.data;
+            updateDataStat(dataExfiltrated);
+            await sleep(1000);
+            
+            // Success
+            addLine('', '');
+            addLine('═══════════════════════════════════════', 'success');
+            addLine('    ◆ MISSION ACCOMPLISHED ◆', 'success');
+            addLine(`    TARGET: ${config.name}`, 'success');
+            addLine(`    DATA: ${config.data} GB ACQUIRED`, 'success');
+            addLine(`    DETECTION: ${Math.floor(detectionLevel)}%`, detectionLevel < 50 ? 'success' : 'warning');
+            addLine('═══════════════════════════════════════', 'success');
+            
+            targetsCompromised++;
+            updateTargetsStat(targetsCompromised);
+            updateStatus('COMPLETE');
+            
+            await sleep(2000);
+            const countdownDiv = document.createElement('div');
+            countdownDiv.className = 'countdown';
+            output.appendChild(countdownDiv);
+            
+            for (let i = 3; i > 0; i--) {
+                countdownDiv.textContent = `DISCONNECTING: ${i}`;
+                await sleep(1000);
+            }
+            
+            output.innerHTML = '';
+            addLine('', '');
+            const finalMsg = document.createElement('div');
+            finalMsg.className = 'access-granted';
+            finalMsg.textContent = '⚡ OPERATION COMPLETE ⚡';
+            output.appendChild(finalMsg);
+            stopTimer();
+        }
+
+        function updateStatus(status) {
+            document.getElementById('stat-status').textContent = status;
+            document.getElementById('operation-status').textContent = status;
+        }
+
+        function updateTargetsStat(count) {
+            document.getElementById('stat-targets').textContent = count;
+        }
+
+        function updateDataStat(gb) {
+            document.getElementById('stat-data').textContent = gb.toFixed(1) + ' GB';
+        }
+
+        function startTimer() {
+            operationStartTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - operationStartTime) / 1000);
+                const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                const seconds = (elapsed % 60).toString().padStart(2, '0');
+                document.getElementById('stat-time').textContent = `${minutes}:${seconds}`;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        document.getElementById('restart-btn').addEventListener('click', () => location.reload());
+
+        document.getElementById('abort-btn').addEventListener('click', function() {
+            if (confirm('Abort mission? This will reset everything!')) {
+                location.reload();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
         });
     </script>
 </body>
