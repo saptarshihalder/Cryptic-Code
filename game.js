@@ -1,0 +1,368 @@
+(() => {
+  const course = window.course;
+  const screen = document.querySelector("#screen");
+  const rail = document.querySelector("#rail");
+  const key = "cryptic-code-course-v1";
+  const missions = course.flatMap((operation, chapter) => operation.missions.map((mission, position) =>
+    ({ ...mission, chapter, position })));
+  const byId = new Map(missions.map(mission => [mission.id, mission]));
+  const first = missions[0].id;
+  const links = id => `#mission/${id}`;
+  const pad = n => String(n).padStart(2, "0");
+  const escape = value => String(value).replace(/[&<>"']/g, char =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+  const binaryIds = new Set(["xor", "otp", "reuse", "relay-key", "relay-open", "relay-tamper"]);
+
+  const remixes = {
+    shift: ["KHOOR", "These letters moved three places forward. Decode the word.", "HELLO", "K → H. Shift the rest back by the same amount.", "Undoing the same shift gives H, E, L, L, O."],
+    binary: ["01000010", "Which decimal value does this byte represent?", "66", "The two switches that are on are worth 64 and 2.", "64 + 2 = 66. In ASCII this is B."],
+    hex: ["3C", "Convert this hexadecimal byte to decimal.", "60", "C is 12. The left place is worth 16.", "3 × 16 + 12 = 60."],
+    xor: ["0101 ⊕ 0011", "Enter the four output bits.", "0110", "Different bits yield 1. The rightmost pair matches.", "Reading left to right gives 0, 1, 1, 0."],
+    mod: ["8 + 9 (mod 12)", "Advance nine steps from eight on the twelve-position dial.", "5", "Remove a complete lap from 17.", "17 − 12 = 5."],
+    vigenere: ["EQH  /  KEY BC", "Undo the repeating shifts 1, 2, 1.", "DOG", "E → D, Q → O. Apply the first shift to the last letter again.", "E − 1 = D, Q − 2 = O, H − 1 = G."],
+    otp: ["M = 1011  /  C = 1001", "Find the four-bit one-time key.", "0010", "Compute C ⊕ M.", "1001 ⊕ 1011 = 0010."],
+    reuse: ["M₁ = 0010  /  C₁ = 0101  /  C₂ = 1110", "These packets used the same four-bit mask. Recover M₂.", "1001", "K = 0010 ⊕ 0101 = 0111.", "The second plaintext is 1110 ⊕ 0111 = 1001."],
+    dh: ["B = 8  /  a = 2  /  p = 23", "Compute Bᵃ mod 23.", "18", "8² is 64. Subtract two copies of 23.", "64 − 46 = 18."],
+    sumcheck: ["g(x) = 1 + 3x  /  x = 6 (mod 11)", "Compute the new claim g(6) mod 11.", "8", "1 + 3 × 6 = 19.", "19 − 11 = 8."],
+    extract: ["c₁ = 1, s₁ = 3  /  c₂ = 3, s₂ = 4", "Solve the difference equation 2x ≡ 1 mod 11.", "6", "2 × 6 = 12.", "12 ≡ 1 mod 11, so the witness is 6."],
+    min: ["pmax = 1/8", "How many bits of min-entropy does this source have?", "3", "1/8 is 2⁻³.", "−log₂(1/8) = 3 bits."],
+    wiretap: ["Bob erases 20%  /  Eve erases 50%", "Give the secrecy rate for the degraded erasure model in bits per use.", "0.3", "Subtract Eve’s capacity from Bob’s.", "0.80 − 0.50 = 0.30."]
+  };
+
+  let canSave = true;
+  function load() {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(key) ?? "null");
+    } catch {
+      canSave = false;
+    }
+    const done = {};
+    for (const { id } of missions) {
+      const entry = saved?.done?.[id];
+      if (entry && Number.isInteger(entry.attempts) && entry.attempts > 0) {
+        done[id] = { attempts: entry.attempts, hinted: entry.hinted === true, reviews: Math.max(0, Number(entry.reviews) || 0) };
+      }
+    }
+    return {
+      done,
+      cursor: byId.has(saved?.cursor) ? saved.cursor : first,
+      runs: Number.isSafeInteger(saved?.runs) && saved.runs > 0 ? saved.runs : 0
+    };
+  }
+
+  const state = load();
+  let current, view, attempts, selected, hintUsed, cleared, drill;
+
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+      canSave = true;
+    } catch {
+      canSave = false;
+    }
+  }
+
+  const count = (operation = missions) => operation.filter(({ id }) => Object.hasOwn(state.done, id)).length;
+  const percent = (n, total) => Math.floor(100 * n / total);
+  const inOperation = chapter => missions.filter(mission => mission.chapter === chapter);
+  const continueOp = operation => operation.find(mission => !Object.hasOwn(state.done, mission.id)) ?? operation[0];
+
+  function syncRail(chapter, tab) {
+    rail.innerHTML = course.map((operation, i) => {
+      const entries = inOperation(i);
+      const done = count(entries);
+      return `<a href="${links(continueOp(entries).id)}"${i === chapter ? ' aria-current="true"' : ""}>
+        <span class="index">${pad(i + 1)}</span><span>${operation.name}</span><span class="check" aria-label="${done} of ${entries.length} cleared">${done === entries.length ? "✓" : ""}</span>
+      </a>`;
+    }).join("");
+    document.querySelectorAll("[data-tab]").forEach(link => {
+      if (link.dataset.tab === tab) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function intro(label, heading, brief) {
+    return `<div class="intro"><p class="eyebrow">${label}</p><h1 id="page-title" tabindex="-1">${heading}</h1><p>${brief}</p></div>`;
+  }
+
+  function status(mission) {
+    const entries = inOperation(mission.chapter);
+    const total = count();
+    const operation = course[mission.chapter];
+    return `<aside class="status panel" aria-labelledby="status-heading">
+      <h2 class="eyebrow" id="status-heading">Operation status</h2>
+      <div class="status-id"><span class="status-mark mono" aria-hidden="true">${pad(mission.chapter + 1)}</span><div><strong>${operation.name}</strong><small>${operation.level} · Work at your pace</small></div></div>
+      <dl class="metrics"><div><dt>Mission</dt><dd>${pad(mission.position + 1)}</dd></div><div><dt>Cleared</dt><dd id="op-cleared">${count(entries)}/${entries.length}</dd></div><div><dt>Course</dt><dd id="course-percent">${percent(total, missions.length)}%</dd></div></dl>
+      <p class="progress-label"><label for="progress" class="eyebrow">Course progress</label><span id="progress-count">${total}/${missions.length}</span></p>
+      <progress id="progress" value="${total}" max="${missions.length}"></progress>
+      <div class="map"><h3 class="eyebrow">This operation</h3><ol>${entries.map(({ id, title }, i) => `<li><a href="${links(id)}"${id === mission.id ? ' aria-current="step"' : ""}><span data-mark="${id}" aria-hidden="true">${Object.hasOwn(state.done, id) ? "✓" : pad(i + 1)}</span><span>${title}</span></a></li>`).join("")}</ol></div>
+      <a href="#course" class="button quiet">All operations ↗</a>
+    </aside>`;
+  }
+
+  function updateStatus(mission) {
+    const total = count();
+    const entries = inOperation(mission.chapter);
+    document.querySelector("#op-cleared").textContent = `${count(entries)}/${entries.length}`;
+    document.querySelector("#course-percent").textContent = `${percent(total, missions.length)}%`;
+    document.querySelector("#progress-count").textContent = `${total}/${missions.length}`;
+    document.querySelector("#progress").value = total;
+    document.querySelector(`[data-mark="${mission.id}"]`).textContent = "✓";
+    syncRail(mission.chapter, "operations");
+  }
+
+  function response(answer) {
+    if (typeof answer === "string") {
+      return '<label class="sr-only" for="answer-value">Your answer</label><input type="text" name="answer" id="answer-value" placeholder="Enter your answer" maxlength="80" required autocomplete="off" autocapitalize="off" spellcheck="false">';
+    }
+    if (answer.type === "order") {
+      return `<div class="choice-list" id="steps" role="group" aria-label="Steps to put in order">${answer.choices.map((step, i) =>
+        `<button class="choice" data-step="${i}" type="button" aria-pressed="false"><span class="order-count" aria-hidden="true"></span>${step}</button>`).join("")}
+        <button class="button quiet" id="undo" type="button" disabled>Undo last step</button></div>`;
+    }
+    return `<fieldset class="choice-list"><legend class="sr-only">Choose an answer</legend>${answer.choices.map((choice, i) =>
+      `<label class="choice"><input type="radio" name="answer" value="${i}" required> <span>${choice}</span></label>`).join("")}</fieldset>`;
+  }
+
+  function renderMission(mission, isDrill = false) {
+    current = mission;
+    attempts = [];
+    selected = [];
+    hintUsed = false;
+    cleared = false;
+    const op = course[mission.chapter];
+    const label = isDrill ? `Recall run <span>· ${drill.index + 1} of ${drill.queue.length}</span>`
+      : `Operation ${pad(mission.chapter + 1)} <span>· ${op.name}</span>`;
+    const badge = isDrill ? "Recall" : op.level;
+    const number = isDrill ? drill.index + 1 : mission.position + 1;
+    const total = isDrill ? drill.queue.length : op.missions.length;
+    screen.innerHTML = `<div class="dashboard"><div class="primary">
+      ${intro(label, mission.title, mission.brief)}
+      <section class="mission panel" aria-labelledby="mission-heading">
+        <div class="mission-head"><h2 class="eyebrow" id="mission-heading">${pad(number)} / ${pad(total)} <span aria-hidden="true">—</span> Mission</h2><span class="eyebrow">${badge}</span></div>
+        <div class="packet"><samp class="signal${mission.signal.length <= 10 ? " short" : ""}">${mission.signal}</samp><p id="prompt">${mission.prompt}</p></div>
+        <form class="answer" id="answer-form" aria-describedby="prompt">${response(mission.answer)}
+          <button class="button action" type="submit">Check answer</button>
+          <button class="button quiet" id="hint-button" type="button" aria-expanded="false" aria-controls="hint">Hint</button>
+        </form>
+        <p class="hint" id="hint" hidden>${mission.hint}</p>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="ledger" id="ledger" hidden><p class="eyebrow">Attempts</p><ol id="attempts"></ol></div>
+      </section>
+      ${mission.lab ? '<details class="bench panel"><summary>Open workbench</summary><div class="lab" id="lab"></div></details>' : ""}
+    </div>${isDrill ? drillStatus() : status(mission)}</div>`;
+    if (mission.lab) window.workbenches[mission.lab](document.querySelector("#lab"));
+  }
+
+  function drillStatus() {
+    return `<aside class="status panel"><h2 class="eyebrow">Recall run</h2><p class="status-id">A short set of ideas you’ve already cleared. Try retrieving each answer before using a hint.</p><div class="metrics"><div><dt>Mission</dt><dd>${drill.index + 1}/${drill.queue.length}</dd></div><div><dt>Clean</dt><dd>${drill.clean}</dd></div><div><dt>Time</dt><dd>∞</dd></div></div><a href="#archive" class="button quiet">Back to archive ↗</a></aside>`;
+  }
+
+  function showCourse() {
+    screen.innerHTML = `<div class="library">${intro("Operations board", "Choose an operation.", "Follow the course in order, or jump straight into any topic.")}
+      <a class="button action resume" href="#operations">Resume training →</a>
+      <div class="course-grid">${course.map((operation, i) => {
+        const entries = inOperation(i);
+        return `<section class="panel"><p class="eyebrow">${pad(i + 1)} · ${operation.level} · ${count(entries)}/${entries.length}</p><h2>${operation.name}</h2><p>${operation.description}</p><a class="button" href="${links(continueOp(entries).id)}">Open operation →</a></section>`;
+      }).join("")}</div></div>`;
+  }
+
+  function showIntel() {
+    screen.innerHTML = `<div class="library">${intro("Field manual", "Intel.", "Open any chapter for the mathematics behind the missions and readings that take it further.")}
+      ${course.map((operation, i) => `<details class="panel chapter"><summary>${pad(i + 1)} · ${operation.name}</summary>
+        ${operation.missions.map(mission => `<section class="theory"><h3>${mission.title}</h3><p>${mission.theory}</p><a href="${links(mission.id)}">Try the mission →</a></section>`).join("")}
+        <ul class="reading" aria-label="Further reading">${operation.sources.map(([label, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${label} ↗</a></li>`).join("")}</ul>
+      </details>`).join("")}</div>`;
+  }
+
+  function showArchive() {
+    const solved = missions.filter(({ id }) => Object.hasOwn(state.done, id));
+    screen.innerHTML = `<div class="library">${intro("Mission record", "Archive.", "Your clears and recall runs are stored on this browser. Revisit any mission whenever you like.")}
+      <section class="panel"><h2>Recall run</h2><p>Up to three cleared missions, with new values on selected puzzles. Practice prioritizes topics you’ve reviewed less often.</p>
+        ${solved.length ? '<a class="button action" href="#drill">Start recall run →</a>' : "<p>Clear your first mission to start a run.</p>"}
+        <p>Runs completed: ${state.runs}</p>
+      </section>
+      <section class="panel"><h2>${solved.length} of ${missions.length} missions cleared</h2>
+        ${solved.length ? `<ul class="archive-list">${solved.map(mission => {
+          const record = state.done[mission.id];
+          const score = record.attempts === 1 && !record.hinted ? "First-pass clear" : "Cleared";
+          return `<li><a href="${links(mission.id)}"><span>${mission.title}</span><small>${score}</small></a></li>`;
+        }).join("")}</ul>` : '<p>Your cleared missions will show up here.</p><a class="button" href="#operations">Resume training →</a>'}
+      </section></div>`;
+  }
+
+  function startDrill() {
+    const queue = missions.filter(({ id }) => Object.hasOwn(state.done, id))
+      .map(mission => ({ mission, tie: Math.random() }))
+      .sort((a, b) => state.done[a.mission.id].reviews - state.done[b.mission.id].reviews || a.tie - b.tie)
+      .slice(0, 3).map(({ mission }) => mission);
+    if (!queue.length) {
+      location.replace("#archive");
+      return;
+    }
+    drill = { queue, index: 0, clean: 0 };
+    renderDrill();
+  }
+
+  function renderDrill() {
+    const base = drill.queue[drill.index];
+    const remix = remixes[base.id];
+    if (!remix) {
+      renderMission({ ...base, lab: undefined }, true);
+      return;
+    }
+    const [signal, prompt, answer, hint, result] = remix;
+    renderMission({ ...base, brief: "Same idea, new packet. Recall the rule and apply it here.", signal, prompt, answer, hint, result, lab: undefined }, true);
+  }
+
+  function showDrillEnd() {
+    const { clean, queue } = drill;
+    state.runs++;
+    save();
+    drill = undefined;
+    screen.innerHTML = `<div class="library">${intro("Recall run complete", clean === queue.length ? "Clean sweep." : "Run cleared.", `${clean} of ${queue.length} solved on the first try without a hint.`)}
+      <section class="panel"><a class="button action" href="#archive">Back to archive →</a> <a class="button" href="#operations">Resume the course</a></section></div>`;
+  }
+
+  function focusTitle() {
+    screen.querySelector("h1")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  function route(focus = false) {
+    const hash = location.hash.slice(1);
+    view = ["course", "intel", "archive", "drill"].includes(hash) ? hash : "mission";
+    let chapter = -1;
+    if (view === "mission") {
+      const mission = byId.get(hash.startsWith("mission/") ? hash.slice(8) : state.cursor) ?? byId.get(state.cursor);
+      if (state.cursor !== mission.id) {
+        state.cursor = mission.id;
+        save();
+      }
+      renderMission(mission);
+      chapter = mission.chapter;
+    } else if (view === "course") showCourse();
+    else if (view === "intel") showIntel();
+    else if (view === "archive") showArchive();
+    else startDrill();
+    syncRail(chapter, view === "drill" ? "archive" : ["intel", "archive"].includes(view) ? view : "operations");
+    if (focus) focusTitle();
+  }
+
+  function normalize(value) {
+    return value.trim().normalize("NFKC").toLowerCase();
+  }
+
+  function matches(value, correct, id) {
+    const text = normalize(value);
+    if (binaryIds.has(id)) return text.replace(/\s/g, "") === correct;
+    if (!/^\d+(\.\d+)?$/.test(correct)) return text === normalize(correct);
+    if (/^\d*\.?\d+$/.test(text)) return Number(text) === Number(correct);
+    const fraction = /^(\d+)\s*\/\s*(\d+)$/.exec(text);
+    return fraction !== null && Number(fraction[1]) / Number(fraction[2]) === Number(correct);
+  }
+
+  function submit(form) {
+    if (cleared) return;
+    const { answer } = current;
+    const feedback = document.querySelector("#feedback");
+    let pass, label;
+    if (answer.type === "order") {
+      if (selected.length !== answer.choices.length) {
+        feedback.innerHTML = '<p class="retry">Choose all the steps before checking.</p>';
+        return;
+      }
+      label = selected.map(i => answer.choices[i]).join(" → ");
+      pass = selected.every((item, i) => item === answer.correct[i]);
+    } else {
+      label = new FormData(form).get("answer")?.trim() ?? "";
+      if (!label) {
+        feedback.innerHTML = '<p class="retry">Enter an answer first.</p>';
+        return;
+      }
+      pass = typeof answer === "string" ? matches(label, answer, current.id) : Number(label) === answer.correct;
+      if (typeof answer !== "string") label = answer.choices[Number(label)];
+    }
+
+    attempts.push({ label, pass });
+    document.querySelector("#ledger").hidden = false;
+    document.querySelector("#attempts").innerHTML = attempts.slice(-3).reverse().map(({ label, pass }, i) =>
+      `<li><span>#${pad(attempts.length - i)}</span><span>${escape(label)}</span><span>${pass ? "Clear" : "Retry"}</span></li>`).join("");
+
+    if (!pass) {
+      feedback.innerHTML = `<p class="retry">Try again. ${current.hint}</p>`;
+      return;
+    }
+
+    cleared = true;
+    const clean = attempts.length === 1 && !hintUsed;
+    if (view === "drill") {
+      if (clean) drill.clean++;
+      state.done[current.id].reviews++;
+    } else if (!Object.hasOwn(state.done, current.id)) {
+      state.done[current.id] = { attempts: attempts.length, hinted: hintUsed, reviews: 0 };
+    }
+    save();
+    if (view === "mission") updateStatus(current);
+    document.querySelector("#hint").hidden = true;
+    form.hidden = true;
+
+    const next = missions[missions.indexOf(current) + 1] ?? missions.find(mission => !Object.hasOwn(state.done, mission.id));
+    const forward = view === "drill" ? '<button type="button" class="button action" id="drill-next">Continue →</button>'
+      : next ? `<a class="button action" href="${links(next.id)}">Next mission →</a>`
+        : '<a class="button action" href="#archive">Open archive →</a>';
+    feedback.innerHTML = `<p class="success">${clean ? "First-pass clear" : "Mission cleared"}</p><p class="explain">${current.result}</p>
+      <details class="deep"><summary>Go deeper</summary><p>${current.theory}</p></details>
+      ${canSave ? "" : '<p class="storage-note">This browser blocked local saving. Progress lasts for this tab only.</p>'}${forward}`;
+    feedback.tabIndex = -1;
+    feedback.focus();
+  }
+
+  function updateOrder() {
+    document.querySelectorAll("[data-step]").forEach(button => {
+      const position = selected.indexOf(Number(button.dataset.step));
+      button.classList.toggle("selected", position !== -1);
+      button.setAttribute("aria-pressed", String(position !== -1));
+      button.firstElementChild.textContent = position === -1 ? "" : `${position + 1}.`;
+    });
+    document.querySelector("#undo").disabled = !selected.length;
+  }
+
+  screen.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.id === "hint-button") {
+      const hint = document.querySelector("#hint");
+      hint.hidden = !hint.hidden;
+      button.setAttribute("aria-expanded", String(!hint.hidden));
+      if (!hint.hidden) hintUsed = true;
+    } else if (button.id === "drill-next" && drill && cleared) {
+      drill.index++;
+      if (drill.index === drill.queue.length) showDrillEnd();
+      else renderDrill();
+      focusTitle();
+    } else if (button.id === "undo") {
+      selected.pop();
+      updateOrder();
+    } else if (button.hasAttribute("data-step")) {
+      const item = Number(button.dataset.step);
+      if (selected.includes(item)) selected.splice(selected.indexOf(item), 1);
+      else selected.push(item);
+      updateOrder();
+    }
+  });
+
+  screen.addEventListener("submit", event => {
+    if (event.target.id !== "answer-form") return;
+    event.preventDefault();
+    submit(event.target);
+  });
+
+  document.querySelector(".skip").addEventListener("click", event => {
+    event.preventDefault();
+    focusTitle();
+  });
+  window.addEventListener("hashchange", () => route(true));
+  route();
+})();
