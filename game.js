@@ -1,5 +1,10 @@
 (() => {
-  const course = window.course;
+  const paths = [
+    { title: "Start here", brief: "Turn the controls first, then name the rules behind them.", chapters: ["First contact", "Cipher room"] },
+    { title: "Build and break", brief: "Try toy keys, catch a forged packet, and audit a compromised relay.", chapters: ["Secret keys", "Public keys", "Tamper lab", "Final relay"] },
+    { title: "Research track", brief: "Work through algorithms and complexity before the proof and entropy labs.", chapters: ["Machine room", "Hard problems", "Proof chamber", "Limits lab", "Entropy frontier"] }
+  ];
+  const course = paths.flatMap(path => path.chapters.map(name => window.course.find(operation => operation.name === name)));
   const screen = document.querySelector("#screen");
   const rail = document.querySelector("#rail");
   const key = "cryptic-code-course-v1";
@@ -160,12 +165,13 @@
   }
 
   function showCourse() {
-    screen.innerHTML = `<div class="library">${intro("Operations board", "Choose an operation.", "Follow the course in order, or jump straight into any topic.")}
-      <a class="button action resume" href="#operations">Resume training →</a>
-      <div class="course-grid">${course.map((operation, i) => {
-        const entries = inOperation(i);
-        return `<section class="panel"><p class="eyebrow">${pad(i + 1)} · ${operation.level} · ${count(entries)}/${entries.length}</p><h2>${operation.name}</h2><p>${operation.description}</p><a class="button" href="${links(continueOp(entries).id)}">Open operation →</a></section>`;
-      }).join("")}</div></div>`;
+    const cards = course.map((operation, i) => {
+      const entries = inOperation(i);
+      return `<section class="panel"><p class="eyebrow">${pad(i + 1)} · ${operation.level} · ${count(entries)}/${entries.length}</p><h2>${operation.name}</h2><p>${operation.description}</p><a class="button" href="${links(continueOp(entries).id)}">Open operation →</a></section>`;
+    });
+    screen.innerHTML = `<div class="library">${intro("Training map", "Pick your path.", "Play the story first or open any topic below.")}
+      <div class="field-actions"><a class="button action" href="#play">Play the story →</a><a class="button" href="#operations">Resume the course</a></div>
+      ${paths.map(path => `<section class="path-band"><h2>${path.title}</h2><p>${path.brief}</p><div class="course-grid">${path.chapters.map(name => cards[course.findIndex(op => op.name === name)]).join("")}</div></section>`).join("")}</div>`;
   }
 
   function showIntel() {
@@ -178,7 +184,9 @@
 
   function showArchive() {
     const solved = missions.filter(({ id }) => Object.hasOwn(state.done, id));
+    const field = window.fieldOps.record();
     screen.innerHTML = `<div class="library">${intro("Mission record", "Archive.", "Your clears and recall runs are stored on this browser. Revisit any mission whenever you like.")}
+      <section class="panel"><h2>Field record</h2><p>${field.cleared}/${field.total} story rooms cleared · ${field.runs} signal runs completed</p><div class="field-actions"><a class="button" href="#play">Story</a><a class="button" href="#signal-run">Signal run</a></div></section>
       <section class="panel"><h2>Recall run</h2><p>Up to three cleared missions, with new values on selected puzzles. Practice prioritizes topics you’ve reviewed less often.</p>
         ${solved.length ? '<a class="button action" href="#drill">Start recall run →</a>' : "<p>Clear your first mission to start a run.</p>"}
         <p>Runs completed: ${state.runs}</p>
@@ -232,6 +240,15 @@
 
   function route(focus = false) {
     const hash = location.hash.slice(1);
+    const fieldMode = ({ "": "story", play: "story", "play/replay": "replay", "play/relay": "relay", "signal-run": "run" })[hash];
+    document.body.dataset.mode = typeof fieldMode === "string" ? "field" : "course";
+    if (typeof fieldMode === "string") {
+      view = "field";
+      window.fieldOps.mount(screen, fieldMode);
+      syncRail(-1, "play");
+      if (focus) focusTitle();
+      return;
+    }
     view = ["course", "intel", "archive", "drill"].includes(hash) ? hash : "mission";
     let chapter = -1;
     if (view === "mission") {
