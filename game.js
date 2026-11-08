@@ -158,19 +158,20 @@
     hintUsed = false;
     cleared = false;
     const op = course[mission.chapter];
+    const job = view === "job" ? window.cairn.gate(mission.id) : null;
     const label = isDrill ? `Recall run <span>· ${drill.index + 1} of ${drill.queue.length}</span>`
-      : `Operation ${pad(mission.chapter + 1)} <span>· ${op.name}</span>`;
+      : job ? `${job.name} <span>· Field job</span>` : `Operation ${pad(mission.chapter + 1)} <span>· ${op.name}</span>`;
     const badge = isDrill ? "Recall" : difficulty[op.level];
-    const number = isDrill ? drill.index + 1 : mission.position + 1;
-    const total = isDrill ? drill.queue.length : op.missions.length;
+    const number = isDrill ? drill.index + 1 : job ? job.jobs.findIndex(item => item.id === mission.id) + 1 : mission.position + 1;
+    const total = isDrill ? drill.queue.length : job ? job.jobs.length : op.missions.length;
     screen.innerHTML = `<div class="dashboard"><div class="primary">
       ${intro(label, mission.title, mission.brief)}
       <section class="mission panel" aria-labelledby="mission-heading">
-        <div class="mission-head"><h2 class="eyebrow" id="mission-heading">${pad(number)} / ${pad(total)} <span aria-hidden="true">—</span> Mission</h2><span class="eyebrow">${badge}</span></div>
+        <div class="mission-head"><h2 class="eyebrow" id="mission-heading">${pad(number)} / ${pad(total)} <span aria-hidden="true">—</span> ${job ? "Intercept" : "Mission"}</h2><span class="eyebrow">${badge}</span></div>
         ${!isDrill && examples[mission.id] ? `<details class="mission-example"${op.level === "Starter" ? " open" : ""}><summary>Show me a quick demo</summary><p>${examples[mission.id]}</p></details>` : ""}
         <div class="packet"><samp class="signal${mission.signal.length <= 10 ? " short" : ""}">${mission.signal}</samp><p id="prompt">${mission.prompt}</p></div>
         <form class="answer" id="answer-form" aria-describedby="prompt">${response(mission.answer)}
-          <button class="button action" type="submit">Check answer</button>
+          <button class="button action" type="submit">${job ? "Transmit" : "Check answer"}</button>
           <button class="button quiet" id="hint-button" type="button" aria-expanded="false" aria-controls="hint">Hint</button>
         </form>
         <p class="hint" id="hint" hidden>${mission.hint}</p>
@@ -178,7 +179,7 @@
         <div class="ledger" id="ledger" hidden><p class="eyebrow">Attempts</p><ol id="attempts"></ol></div>
       </section>
       ${mission.lab ? '<details class="bench panel"><summary>Open workbench</summary><div class="lab" id="lab"></div></details>' : ""}
-    </div>${isDrill ? drillStatus() : status(mission)}</div>`;
+    </div>${isDrill ? drillStatus() : job ? `<aside class="status panel fight" id="fight" aria-labelledby="fight-heading">${window.cairn.encounter()}</aside>` : status(mission)}</div>`;
     if (mission.lab) window.workbenches[mission.lab](document.querySelector("#lab"));
   }
 
@@ -263,6 +264,25 @@
   function route(focus = false) {
     const hash = location.hash.slice(1);
     const fieldMode = ({ "": "story", play: "story", "play/replay": "replay", "play/relay": "relay", "signal-run": "run" })[hash];
+    const world = window.cairn;
+    const districtView = hash === "world" || hash.startsWith("world/") || hash === "journal" || hash === "ending";
+    const jobId = hash.startsWith("job/") ? hash.slice(4) : "";
+    if (districtView || (fieldMode === "story" && world.tutorialDone()) || (jobId && !world.gate(jobId))) {
+      view = "world";
+      document.body.dataset.mode = "world";
+      world.mount(screen, districtView ? hash : "world");
+      syncRail(-1, "world");
+      if (focus) focusTitle();
+      return;
+    }
+    if (jobId && world.begin(jobId)) {
+      view = "job";
+      document.body.dataset.mode = "job";
+      renderMission(byId.get(jobId));
+      syncRail(-1, "world");
+      if (focus) focusTitle();
+      return;
+    }
     document.body.dataset.mode = typeof fieldMode === "string" ? "field" : "course";
     if (typeof fieldMode === "string") {
       view = "field";
@@ -303,7 +323,7 @@
   }
 
   function submit(form) {
-    if (cleared) return;
+    if (cleared || (view === "job" && window.cairn.jammed())) return;
     const { answer } = current;
     const feedback = document.querySelector("#feedback");
     let pass, label;
@@ -330,7 +350,12 @@
       `<li><span>#${pad(attempts.length - i)}</span><span>${escape(label)}</span><span>${pass ? "Clear" : "Retry"}</span></li>`).join("");
 
     if (!pass) {
-      feedback.innerHTML = `<p class="retry">Try again. ${current.hint}</p>`;
+      const trace = view === "job" ? window.cairn.mistake() : "";
+      feedback.innerHTML = `<p class="retry">${trace ? trace + " " : "Try again. "}${current.hint}</p>`;
+      if (view === "job") {
+        refreshEncounter();
+        if (window.cairn.jammed()) document.querySelector("[data-retune]").focus();
+      }
       return;
     }
 
@@ -344,14 +369,17 @@
     }
     save();
     if (view === "mission") updateStatus(current);
+    const gain = view === "job" ? window.cairn.clear(current.id, clean) : 0;
+    if (view === "job") refreshEncounter();
     document.querySelector("#hint").hidden = true;
     form.hidden = true;
 
     const next = missions[missions.indexOf(current) + 1] ?? missions.find(mission => !Object.hasOwn(state.done, mission.id));
     const forward = view === "drill" ? '<button type="button" class="button action" id="drill-next">Continue →</button>'
+      : view === "job" ? window.cairn.nextAction(current.id)
       : next ? `<a class="button action" href="${links(next.id)}">Next mission →</a>`
         : '<a class="button action" href="#archive">Open archive →</a>';
-    feedback.innerHTML = `<p class="success">${clean ? "First-pass clear" : "Mission cleared"}</p><p class="explain">${current.result}</p>
+    feedback.innerHTML = `<p class="success">${clean ? "First-pass clear" : "Mission cleared"}${gain ? ` · +${gain} XP` : ""}</p><p class="explain">${current.result}</p>
       <details class="deep"><summary>How it worked</summary><p>${current.theory}</p></details>
       ${canSave ? "" : '<p class="storage-note">This browser blocked local saving. Progress lasts for this tab only.</p>'}${forward}`;
     feedback.tabIndex = -1;
@@ -368,14 +396,70 @@
     document.querySelector("#undo").disabled = !selected.length;
   }
 
+  function refreshEncounter() {
+    document.querySelector("#fight").innerHTML = window.cairn.encounter();
+    document.querySelector('#answer-form button[type="submit"]').disabled = window.cairn.jammed();
+  }
+
+  function showHint(show) {
+    const hint = document.querySelector("#hint");
+    hint.hidden = !show;
+    document.querySelector("#hint-button").setAttribute("aria-expanded", String(show));
+    if (show) hintUsed = true;
+  }
+
+  function useTool(id) {
+    if (!window.cairn.use(id)) return;
+    let message = "";
+    if (id === "lantern") {
+      showHint(true);
+      message = "Field Lantern lit the clue.";
+    } else if (id === "bench") {
+      const bench = document.querySelector(".bench") ?? document.querySelector(".mission-example");
+      if (bench) {
+        bench.open = true;
+        bench.scrollIntoView({ block: "nearest" });
+        message = "Bench Relay connected.";
+      } else {
+        showHint(true);
+        message = "Bench Relay found a clue for this packet.";
+      }
+    } else if (id === "clamp") {
+      const { answer } = current;
+      hintUsed = true;
+      if (answer.type === "pick") {
+        const wrong = [...document.querySelectorAll('#answer-form input[type="radio"]')]
+          .find(input => Number(input.value) !== answer.correct);
+        wrong.checked = false;
+        wrong.disabled = true;
+        wrong.closest("label").classList.add("ruled-out");
+        message = "Witness Clamp ruled out one choice.";
+      } else if (answer.type === "order") {
+        message = `First step: ${answer.choices[answer.correct[0]]}`;
+      } else {
+        showHint(true);
+        message = "Witness Clamp found a clue for this packet.";
+      }
+    } else message = "Pocket Spool cleared Trace.";
+
+    refreshEncounter();
+    const feedback = document.querySelector("#feedback");
+    feedback.textContent = message;
+    feedback.tabIndex = -1;
+    feedback.focus({ preventScroll: true });
+  }
+
   screen.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
-    if (button.id === "hint-button") {
-      const hint = document.querySelector("#hint");
-      hint.hidden = !hint.hidden;
-      button.setAttribute("aria-expanded", String(!hint.hidden));
-      if (!hint.hidden) hintUsed = true;
+    if (view === "job" && button.dataset.kit) useTool(button.dataset.kit);
+    else if (view === "job" && button.hasAttribute("data-retune")) {
+      window.cairn.repair();
+      refreshEncounter();
+      showHint(true);
+      document.querySelector('#answer-form button[type="submit"]').focus();
+    } else if (button.id === "hint-button") {
+      showHint(document.querySelector("#hint").hidden);
     } else if (button.id === "drill-next" && drill && cleared) {
       drill.index++;
       if (drill.index === drill.queue.length) showDrillEnd();

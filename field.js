@@ -3,7 +3,7 @@
   const rooms = [
     {
       type: "shift", name: "Find the signal", title: "Someone’s on the other side.",
-      story: "Pip picked up a scrambled distress call. Move each letter back until the receiver reads HELP.",
+      story: "Veybit picked up a scrambled distress call. Move each letter back until the receiver reads HELP.",
       target: "HELP", key: 3, device: "Signal receiver", icon: "wave",
       hint: "Tap Back three times. K walks back through J and I to H.",
       win: "A voice comes through. “You found me. Now get the power back.”",
@@ -314,12 +314,12 @@
       const title = quick ? "Signal run complete." : chapter ? "You got them out." : "The relay is secure.";
       const text = quick ? "Three fresh packets, cleared in one run." : chapter
         ? "You decoded the call, restored power, and opened the rescue hatch. That second signal is waiting."
-        : "You recovered a reused mask, changed a command, and patched the route.";
+        : "You recovered a reused mask, changed a command, and patched the route. Veybit has a call from Brine Gate.";
       const forward = chapter && !replay ? '<button type="button" class="button action" data-act="second">Follow the second signal →</button>'
         : chapter ? '<a class="button action" href="#play">Return to story →</a>'
         : quick ? '<button type="button" class="button action" data-act="new-run">Run again →</button>'
-        : '<a class="button action" href="#catalog">Pick another mission →</a>';
-      screen.innerHTML = `<section class="field-finale panel"><p class="eyebrow">${quick ? "Signal run" : chapter ? "Episode 01 cleared" : "Story cleared"}</p>
+        : '<a class="button action" href="#world">Enter Cairnrelay →</a>';
+      screen.innerHTML = `<section class="field-finale panel"><p class="eyebrow">${quick ? "Signal run" : chapter ? "Episode 01 cleared" : "Prologue cleared"}</p>
         <h1 id="page-title" tabindex="-1">${title}</h1><p>${text}</p>
         <div class="field-actions">${forward}
           ${quick ? '<a class="button" href="#play">Story</a>' : '<a class="button" href="#signal-run">Try a signal run</a>'}
@@ -358,7 +358,7 @@
           <section class="field-scene">
             ${illustration(room.icon)}
             <div class="scene-copy"><p class="eyebrow">${room.name}</p><h1 id="page-title" tabindex="-1">${room.title}</h1><p>${room.story}</p></div>
-            <p class="scene-status"><i></i><span id="device-status">Pip on comms</span><span class="scene-code">RX · ${String(index + 1).padStart(2, "0")}</span></p>
+            <p class="scene-status"><i></i><span id="device-status">Veybit on comms</span><span class="scene-code">RX · ${String(index + 1).padStart(2, "0")}</span></p>
           </section>
           <section class="field-console panel" aria-labelledby="device-title">
             <div class="console-head"><h2 id="device-title">${room.device}</h2><span class="mono">${String(index - offset + 1).padStart(2, "0")} / ${String(length).padStart(2, "0")}</span></div>
