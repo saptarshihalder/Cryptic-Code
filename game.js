@@ -34,6 +34,26 @@
     wiretap: ["Bob erases 20%  /  Eve erases 50%", "Give the secrecy rate for the degraded erasure model in bits per use.", "0.3", "Subtract Eve’s capacity from Bob’s.", "0.80 − 0.50 = 0.30."]
   };
 
+  const examples = {
+    shift: "Start with D and go back one place: C. Apply the same move to every letter. E becomes D and F becomes E.",
+    binary: "The last four places are worth 8, 4, 2, and 1. In 0101, only 4 and 1 are on, so the number is 5.",
+    hex: "The left place counts groups of 16. In 2A, the 2 gives 32 and A adds 10, making 42.",
+    xor: "Compare 01 with 11. The left pair differs, so write 1. The right pair matches, so write 0. The result is 10.",
+    mod: "On a dial numbered 0 through 5, step forward from 4 three times. You land on 5, then 0, then 1.",
+    vigenere: "Key AB means use shifts 0 and 1. To decode AC, leave A alone and move C back one place to B.",
+    frequency: "If Z appears 30 times and no other letter comes close, try Z as E. It’s a lead you can test against the rest of the text.",
+    period: "If a pattern repeats after 8 letters and again after 12, a four-letter key could line up both times. Both gaps are multiples of 4.",
+    "known-text": "If P became R, the sender moved it two letters forward. Subtract two from each letter to undo that shift.",
+    otp: "Say the input is 0101 and the output is 0110. Compare the two rows. They differ in the last two places, so the mask is 0011.",
+    reuse: "If A = 01 becomes 11, the shared mask flipped the first bit. Apply that same flip to a second packet to read it.",
+    aes: "Take two tiny rows [A, B] and [C, D]. Shifting the second row makes [D, C]. That moves the values without changing the values themselves.",
+    ecb: "A deterministic codebook replaces each A with the same token, say 8F. A B A becomes 8F C2 8F, so you can still spot the repeat.",
+    aead: "If a courier edits the encrypted delivery, a receiver checking a secret-key tag can reject it. A public checksum is something the courier could recalculate.",
+    rsa: "Find a number d such that 3d leaves remainder 1 mod 10. Try d = 7: 3 × 7 is 21, one more than 20.",
+    factor: "If one factor of 35 is 5, divide 35 by 5 to find the other factor, 7.",
+    dh: "To compute 2³ mod 5, first get 8. Remove one group of 5, leaving 3."
+  };
+
   let canSave = true;
   function load() {
     let saved;
@@ -146,6 +166,7 @@
       ${intro(label, mission.title, mission.brief)}
       <section class="mission panel" aria-labelledby="mission-heading">
         <div class="mission-head"><h2 class="eyebrow" id="mission-heading">${pad(number)} / ${pad(total)} <span aria-hidden="true">—</span> Mission</h2><span class="eyebrow">${badge}</span></div>
+        ${!isDrill && examples[mission.id] ? `<details class="mission-example"${op.level === "Starter" ? " open" : ""}><summary>See a smaller example</summary><p>${examples[mission.id]}</p></details>` : ""}
         <div class="packet"><samp class="signal${mission.signal.length <= 10 ? " short" : ""}">${mission.signal}</samp><p id="prompt">${mission.prompt}</p></div>
         <form class="answer" id="answer-form" aria-describedby="prompt">${response(mission.answer)}
           <button class="button action" type="submit">Check answer</button>
