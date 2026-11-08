@@ -3,7 +3,7 @@
   const rooms = [
     {
       type: "shift", name: "Find the signal", title: "Someone’s on the other side.",
-      story: "A distress call came in scrambled. Move each letter back until the receiver reads HELP.",
+      story: "Pip picked up a scrambled distress call. Move each letter back until the receiver reads HELP.",
       target: "HELP", key: 3, device: "Signal receiver", icon: "wave",
       hint: "Tap Back three times. K walks back through J and I to H.",
       win: "A voice comes through. “You found me. Now get the power back.”",
@@ -137,23 +137,53 @@
   };
 
   function illustration(icon) {
-    return `<svg class="field-art" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    return `<svg class="field-art" viewBox="0 0 600 470" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
       <defs>
-        <radialGradient id="field-glow" cx=".57" cy=".55" r=".58"><stop stop-color="#7c3425" stop-opacity=".86"/><stop offset="1" stop-color="#171516" stop-opacity="0"/></radialGradient>
-        <linearGradient id="field-metal" x2="1" y2="1"><stop stop-color="#3c3334"/><stop offset=".65" stop-color="#171719"/><stop offset="1" stop-color="#211a1b"/></linearGradient>
-        <pattern id="field-grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0v29" fill="none" stroke="#e6c6b9" stroke-opacity=".13"/></pattern>
+        <radialGradient id="pip-light" cx=".67" cy=".6" r=".55">
+          <stop stop-color="#994df3" stop-opacity=".78"/><stop offset=".65" stop-color="#462c98" stop-opacity=".44"/><stop offset="1" stop-color="#17102e" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="pip-shell" x1="0" y1="0" x2=".92" y2="1">
+          <stop stop-color="#f6eaff"/><stop offset=".36" stop-color="#bbafff"/><stop offset=".77" stop-color="#7773e0"/><stop offset="1" stop-color="#3f3a98"/>
+        </linearGradient>
+        <linearGradient id="pip-visor" x1="0" y1=".12" x2=".9" y2="1">
+          <stop stop-color="#15124e"/><stop offset=".61" stop-color="#342583"/><stop offset="1" stop-color="#4c2d9a"/>
+        </linearGradient>
+        <linearGradient id="pip-rail" x2="0" y2="1">
+          <stop stop-color="#9366d5" stop-opacity="0"/><stop offset=".58" stop-color="#ba67fb" stop-opacity=".62"/><stop offset="1" stop-color="#64e7ef" stop-opacity=".1"/>
+        </linearGradient>
+        <linearGradient id="pip-orbit" x1="0" y1="0" x2="1" y2=".38">
+          <stop stop-color="#c049ec" stop-opacity=".08"/><stop offset=".5" stop-color="#bc79fe"/><stop offset="1" stop-color="#5ae7ed" stop-opacity=".12"/>
+        </linearGradient>
       </defs>
-      <rect width="560" height="440" fill="url(#field-glow)"/>
-      <path d="M48 270h465v155H48z" fill="url(#field-grid)" opacity=".55"/>
-      <g fill="none" stroke="#8a6660" stroke-opacity=".55">
-        <path d="M67 424V145l53-57h320l53 57v279M94 424V153l41-44h290l41 44v271M0 410l182-99m378 99-182-99M0 430h560"/>
-        <path d="M155 400V170l33-35h184l33 35v230Z" fill="url(#field-metal)" stroke="#8c6961"/>
-        <path d="M171 400V177l25-26h168l25 26v223M280 152v248M157 312h246M157 317h246"/>
-        <path d="M195 212h170l15 14v48l-15 14H195l-15-14v-48Z" fill="#171516" stroke="#a66e60"/>
-        <path d="M110 369h31m278 0h31M110 382h31m278 0h31"/>
+      <rect width="600" height="470" fill="url(#pip-light)"/>
+      <g fill="none" stroke="url(#pip-rail)">
+        <path d="M67 0v347L0 411m101-411v354L0 451m145-451v369L38 470m171-470v389l-58 81m309-470v389l57 81m20-470v370l63 49m-39-419v356l39 29"/>
+        <path d="M145 369h392m-436-15h460M67 347h492M16 405h570m-586 39h600"/>
       </g>
-      <g class="art-status" fill="#fd8669"><circle cx="122" cy="193" r="3"/><circle cx="437" cy="193" r="3"/><path d="M123 312h22v3h-22zm292 0h22v3h-22z"/></g>
-      <g class="device-glyph" transform="translate(280 250) scale(.63)" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</g>
+      <path d="M54 317c84-37 175-18 212-6 40 13 146 33 242-10 27-12 45-29 42-40-4-16-43-24-90-24" fill="none" stroke="url(#pip-orbit)" stroke-width="1.4" opacity=".8"/>
+      <g fill="#a996fa" opacity=".52">
+        <circle cx="303" cy="104" r="2"/><circle cx="524" cy="147" r="2"/><circle cx="239" cy="363" r="1.7"/><circle cx="149" cy="296" r="1.7"/><circle cx="556" cy="222" r="2"/>
+        <path d="M493 109h12m-6-6v12m-275 58h8m-4-4v8" fill="none" stroke="#e2b5ff"/>
+      </g>
+      <g class="pip" transform="translate(439 288) scale(.9) rotate(9)">
+        <ellipse cx="-7" cy="136" rx="99" ry="8" fill="#1e174e" opacity=".6"/>
+        <path d="M-27 37c-26 7-67 32-83 58-4 8 1 14 11 11 27-8 51-24 70-42m57-25c22 4 58 22 77 42 7 7 3 14-7 13-25-3-52-15-75-29" fill="url(#pip-shell)" stroke="#b499fa" stroke-width="1.5"/>
+        <path d="M-62 46q62-24 122 0l-15 53-45 27-45-27Z" fill="url(#pip-shell)" stroke="#dcc4ff" stroke-width="1.5"/>
+        <path d="M-62 46q62-22 122 0-59 23-122 0Z" fill="#504ba9" stroke="#ded3ff" stroke-width="1.5"/>
+        <path d="M-12 68h24l6 8-18 14-18-14Z" fill="#484491" stroke="#a59bf1"/>
+        <g transform="translate(0 77) scale(.23)" fill="none" stroke="#84f4ee" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</g>
+        <path d="M-77-80l-13-29" fill="none" stroke="#afa4fc" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="-93" cy="-115" r="13" fill="#f34fd3" opacity=".24"/><circle cx="-93" cy="-115" r="6" fill="#ff86e6"/>
+        <path d="M-106-69q10-24 39-26l144 3q25 2 31 26l-6 38C94 14 58 36 2 36c-56 0-97-22-104-63Z" fill="url(#pip-shell)" stroke="#e2c6ff" stroke-width="2"/>
+        <path d="M-91-66q6-10 22-12l144 1q15 1 21 12l-5 31C85-4 54 18 3 18-49 18-82-2-88-33Z" fill="url(#pip-visor)" stroke="#31236b" stroke-width="2"/>
+        <path d="M-80-67q45-11 139-6" fill="none" stroke="#f4d6ff" stroke-opacity=".47" stroke-width="3" stroke-linecap="round"/>
+        <g class="pip-eyes" fill="none" stroke="#6ffff1" stroke-width="3.5" stroke-linecap="round">
+          <ellipse cx="-35" cy="-29" rx="14" ry="19"/><ellipse cx="38" cy="-29" rx="14" ry="19"/>
+          <path d="M-6-14q9 10 18 0" stroke-width="2.4"/>
+        </g>
+        <path d="M-91-49-85-28m175-25-4 24" stroke="#b9ffff" stroke-opacity=".64" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <path d="M216 381c66 21 161 22 231 1" fill="none" stroke="url(#pip-orbit)" stroke-width="1.3"/>
     </svg>`;
   }
 
@@ -288,7 +318,7 @@
       const forward = chapter && !replay ? '<button type="button" class="button action" data-act="second">Follow the second signal →</button>'
         : chapter ? '<a class="button action" href="#play">Return to story →</a>'
         : quick ? '<button type="button" class="button action" data-act="new-run">Run again →</button>'
-        : '<a class="button action" href="#course">Explore the labs →</a>';
+        : '<a class="button action" href="#catalog">Pick another mission →</a>';
       screen.innerHTML = `<section class="field-finale panel"><p class="eyebrow">${quick ? "Signal run" : chapter ? "Episode 01 cleared" : "Story cleared"}</p>
         <h1 id="page-title" tabindex="-1">${title}</h1><p>${text}</p>
         <div class="field-actions">${forward}
@@ -328,7 +358,7 @@
           <section class="field-scene">
             ${illustration(room.icon)}
             <div class="scene-copy"><p class="eyebrow">${room.name}</p><h1 id="page-title" tabindex="-1">${room.title}</h1><p>${room.story}</p></div>
-            <p class="scene-status"><i></i><span id="device-status">Link active</span><span class="scene-code">RX · ${String(index + 1).padStart(2, "0")}</span></p>
+            <p class="scene-status"><i></i><span id="device-status">Pip on comms</span><span class="scene-code">RX · ${String(index + 1).padStart(2, "0")}</span></p>
           </section>
           <section class="field-console panel" aria-labelledby="device-title">
             <div class="console-head"><h2 id="device-title">${room.device}</h2><span class="mono">${String(index - offset + 1).padStart(2, "0")} / ${String(length).padStart(2, "0")}</span></div>
@@ -338,7 +368,7 @@
             <p class="sr-only" role="status" id="field-announcement"></p>
           </section>
         </div>
-        <div class="field-links"><a href="#course">Browse the full course ↗</a>${quick ? '<a href="#play">Back to story ↗</a>' : '<a href="#signal-run">Signal run ↗</a>'}</div>
+        <div class="field-links"><a href="#catalog">Mission catalog ↗</a>${quick ? '<a href="#play">Back to story ↗</a>' : '<a href="#signal-run">Signal run ↗</a>'}</div>
       </div>`;
       root = screen.firstElementChild;
       root.addEventListener("click", handle);
@@ -366,7 +396,7 @@
         root.querySelector("#device-status").textContent = "Access granted";
         footer.innerHTML = `<div class="field-win"><p class="eyebrow">✓ Access granted</p><p>${room.win}</p><p class="field-skill">${room.skill}</p></div>
           <div class="field-actions"><button type="button" class="button action" data-act="next">Continue →</button>
-          ${room.lesson ? `<a class="button quiet" href="#mission/${room.lesson}">Explore the idea ↗</a>` : ""}</div>`;
+          ${room.lesson ? `<a class="button quiet" href="#mission/${room.lesson}">Try a related puzzle ↗</a>` : ""}</div>`;
         footer.querySelector("button").focus();
       } else {
         footer.innerHTML = `<div class="field-actions"><button type="button" class="button quiet" data-act="hint" aria-expanded="${hinted}" aria-controls="field-hint">Need a nudge?</button></div>
