@@ -4,6 +4,7 @@
   const intercepts = window.cairnIntercepts ?? {};
   const echoes = window.cairnEchoes;
   const scenes = window.cairnScenes;
+  const chronicle = window.cairnChronicle;
   const key = "cryptic-code-cairnrelay-v1";
   const gear = {
     spool: { name: "Pocket Spool", mark: "↶", text: "Clear two Trace once per job." },
@@ -61,6 +62,8 @@
   const owned = id => id === "spool" || id === "lantern" || districts.some(region => region.reward === id && decided(region));
   const jobLink = id => `#job/${id}`;
   const worldLink = region => `#world/${region.id}`;
+  const fileLink = region => `#counterfile/${region.id}`;
+  const fileOpen = region => allowed(region) && finished(region);
   const nextJob = region => region.quests.find(id => !complete(id));
 
   function standing() {
@@ -163,6 +166,9 @@
   function nextAction(id) {
     const region = byJob.get(id);
     const next = nextJob(region);
+    if (fileOpen(region) && !chronicle.progress(region.id)) {
+      return `<a class="button action" href="${fileLink(region)}">Open counterfile →</a> <a class="button" href="${worldLink(region)}">Return to district</a>`;
+    }
     return region.quests.includes(id) && next
       ? `<a class="button action" href="${jobLink(next)}">Next job →</a> <a class="button" href="${worldLink(region)}">District map</a>`
       : `<a class="button action" href="${worldLink(region)}">${finished(region) && !decided(region) ? "Return to the relay →" : "Return to district →"}</a>`;
@@ -301,11 +307,18 @@
     const echoIds = Object.keys(echoes);
     const found = echoIds.filter(complete);
     const nextEcho = echoIds.find(id => !complete(id));
+    const filed = districts.filter(region => chronicle.progress(region.id) >= 3).length;
     return `<section class="cairn-panel book-card">
       <p class="eyebrow">${found.length} of ${echoIds.length} fragments recovered</p><h3>What the city kept</h3>
       ${found.map(id => fragment(id)).join("")}
       ${nextEcho ? `<p class="cairn-note">Next fragment · ${byJob.get(nextEcho).name}</p>` : ""}
-    </section><section class="cairn-panel book-card"><p class="eyebrow">Signal log</p><h3>Recovered records</h3>
+    </section>${tutorialDone() ? `<section class="cairn-panel book-card"><p class="eyebrow">${filed}/${districts.length} filed</p><h3>Counterfiles</h3>
+      <ul class="job-list">${districts.map(region => {
+        const title = window.cairnFiles[region.id].title;
+        const progress = chronicle.progress(region.id);
+        const label = `<span>${fileOpen(region) ? title : region.name}</span><small>${progress === 4 ? "Reconstructed" : progress >= 3 ? "Filed" : fileOpen(region) ? "Open" : "Sealed"}</small>`;
+        return `<li>${fileOpen(region) ? `<a href="${fileLink(region)}">${label}</a>` : `<span>${label}</span>`}</li>`;
+      }).join("")}</ul></section>` : ""}<section class="cairn-panel book-card"><p class="eyebrow">Signal log</p><h3>Recovered records</h3>
       <p class="cairn-note">${stats.trust} witness choices · ${stats.proof} evidence choices · ${stats.side} side jobs</p>
       ${recorded.length ? recorded.map(region => `<details class="cairn-log"><summary>${region.name}</summary>${decided(region) ? `<p>${region.options[state.choices[region.id]].outcome}</p>` : ""}
         ${region.jobs.filter(job => complete(job.id)).map(job => `<p><strong>${job.title}</strong> ${dispatch(job.id).receipt} ${job.result}</p>`).join("")}</details>`).join("") : '<p class="cairn-note">The first records come in from Brine Gate.</p>'}
@@ -378,6 +391,7 @@
           ${next ? `<a class="button action" href="${jobLink(next)}">Open next job →</a>` : ""}
           <details class="cairn-log" open><summary>Route jobs · ${region.quests.filter(complete).length}/${region.quests.length}</summary>${jobList(main)}</details>
           ${extras.length ? `<details class="cairn-log"><summary>Side jobs · ${extras.filter(job => complete(job.id)).length}/${extras.length}</summary>${jobList(extras)}</details>` : ""}
+          ${fileOpen(region) ? `<aside class="counterfile-invite"><p class="eyebrow">${chronicle.progress(region.id) >= 3 ? "Filed · Counterfile" : "New · Counterfile"}</p><a href="${fileLink(region)}">${window.cairnFiles[region.id].title} →</a><p>Hear two accounts, test the record, and decide what the evidence can show.</p></aside>` : ""}
           ${decisionView(region)}`
           : '<p class="district-scene">Veybit is still picking up the distress call. Finish Blackout and Ghost Relay to reach the city.</p><a class="button action" href="#play">Continue prologue →</a>'}
         </section>
@@ -387,6 +401,15 @@
   function mount(screen, hash, onScene = () => {}) {
     const requested = byRegion.get(hash.split("/")[1]);
     const region = requested && allowed(requested) ? requested : firstOpen();
+    if (hash.startsWith("counterfile/") && requested && fileOpen(requested)) {
+      chronicle.mount(screen, requested, onScene);
+      return;
+    }
+    if (hash === "afterlight" && state.ending) {
+      onScene("Afterlight", last.id, state.ending, "aftermath");
+      chronicle.afterlight(screen, state.ending);
+      return;
+    }
     function draw(message = "") {
       const ending = hash === "ending" ? endings[state.ending] : null;
       const beat = ending ? "ending" : phase(region);
@@ -394,7 +417,7 @@
       const content = ending
         ? `<div class="cairn-ending cairn-panel">${scenes.render(state.ending, "ending-art", true)}<div class="dawn-story">${heading("Dawn · Cairnrelay", ending.name, ending.text)}
             <p>${ending.after}</p><p>${ending.coda.lines[state.choices[ending.coda.district]] ?? ""}</p>
-            <button type="button" class="button action" data-book="log">Open journal</button> <a class="button" href="#world/root">Revisit final dispatch</a></div></div>`
+            <a class="button action" href="#afterlight">Six weeks later →</a> <button type="button" class="button" data-book="log">Open journal</button> <a class="button" href="#world/root">Revisit final dispatch</a></div></div>`
         : world(region, beat);
       screen.innerHTML = `<div class="cairn-shell"><p class="cairn-flash" role="status"${message ? "" : " hidden"}>${message}</p>${content}</div>`;
       const root = screen.firstElementChild;

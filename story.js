@@ -57,7 +57,7 @@
       quests: ["cost", "random", "classes", "bpp", "reduction", "one-way", "indist"],
       operations: ["Machine room", "Hard problems"],
       reward: "quiet",
-      reveal: "The custody record still cannot prove who signed the order. The query log can show what your clearance allowed. You recognize your approval on a change that turned a family search into a list of people the city could find.",
+      reveal: "The custody record still cannot prove who signed the order. The query log shows what your clearance allowed. The city called the policy Empty Return. A closed departure canceled a person’s claim to a bed and a return fare. You recognize your approval on the change that let the auditors find people whose departures had been closed.",
       choice: "The Registry will write one more entry before it closes its window. You can put your own name in the witness record or preserve the original query log.",
       options: [
         { name: "Put your name in the witness record", kind: "trust", outcome: "You record your name, then what you approved. Veybit waits through the long pause in the middle and keeps that part too." },
