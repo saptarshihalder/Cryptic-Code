@@ -290,7 +290,7 @@
     activeRoute = hash;
     const fieldMode = ({ play: "story", "play/replay": "replay", "play/relay": "relay", "signal-run": "run" })[hash];
     const jobId = hash.startsWith("job/") ? hash.slice(4) : "";
-    if (hash === "world" || hash.startsWith("world/") || hash === "ending" || hash.startsWith("counterfile/") || hash === "afterlight" || (jobId && !world.gate(jobId))) {
+    if (hash === "world" || hash.startsWith("world/") || hash === "ending" || hash.startsWith("counterfile/") || hash === "afterlight" || hash === "winter" || hash.startsWith("winter/") || (jobId && !world.gate(jobId))) {
       view = "world";
       document.body.dataset.mode = "world";
       world.mount(screen, jobId ? "world" : hash, scene);

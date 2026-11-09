@@ -124,7 +124,7 @@
     const entry = window.cairnAfterlight[ending];
     screen.innerHTML = `<article class="cairn-shell chronicle">${banner("Afterlight · Cairnrelay", entry.title, "Six weeks after the dispatch", ending)}
       <section class="cairn-panel chronicle-card">${entry.scenes.map(scene => account(scene)).join("")}
-        <a class="button action" href="#ending">Return to dawn</a> <button class="button quiet" type="button" data-book="log">Open Fieldbook</button>
+        <div class="chronicle-actions"><a class="button action" href="#winter">Open the Winter Ledger →</a><a class="button" href="#ending">Return to dawn</a><button class="button quiet" type="button" data-book="log">Open Fieldbook</button></div>
       </section></article>`;
   }
 

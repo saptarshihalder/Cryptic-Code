@@ -322,7 +322,7 @@
       <p class="cairn-note">${stats.trust} witness choices · ${stats.proof} evidence choices · ${stats.side} side jobs</p>
       ${recorded.length ? recorded.map(region => `<details class="cairn-log"><summary>${region.name}</summary>${decided(region) ? `<p>${region.options[state.choices[region.id]].outcome}</p>` : ""}
         ${region.jobs.filter(job => complete(job.id)).map(job => `<p><strong>${job.title}</strong> ${dispatch(job.id).receipt} ${job.result}</p>`).join("")}</details>`).join("") : '<p class="cairn-note">The first records come in from Brine Gate.</p>'}
-      ${state.seen.length ? `<p class="cairn-note">Endings seen: ${state.seen.map(id => endings[id].name).join(" · ")}</p><a href="#ending" class="button">Read last ending</a>` : ""}</section>`;
+      ${state.seen.length ? `<p class="cairn-note">Endings seen: ${state.seen.map(id => endings[id].name).join(" · ")}</p><a href="#ending" class="button">Read last ending</a> <a href="#winter" class="button">Winter Ledger · Act II</a>` : ""}</section>`;
   }
 
   function desk(slot, pane, locationId) {
@@ -408,6 +408,10 @@
     if (hash === "afterlight" && state.ending) {
       onScene("Afterlight", last.id, state.ending, "aftermath");
       chronicle.afterlight(screen, state.ending);
+      return;
+    }
+    if ((hash === "winter" || hash.startsWith("winter/")) && state.ending) {
+      window.cairnWinter.mount(screen, hash.split("/")[1], state.ending, onScene);
       return;
     }
     function draw(message = "") {
