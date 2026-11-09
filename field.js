@@ -318,7 +318,8 @@
     let root, room, value, tune, steps, won, hinted, message;
 
     function ending(chapter) {
-      onScene(quick ? "Signal run" : chapter ? "Blackout" : "Cairnrelay approaches");
+      const visual = quick ? "ghost" : chapter ? "service" : "brine";
+      onScene(quick ? "Signal run" : chapter ? "Blackout" : "Cairnrelay approaches", "", visual, "clear");
       const title = quick ? "Signal run complete." : chapter ? "You got them out." : "The relay is secure.";
       const text = quick ? "Three fresh packets, cleared in one run." : chapter
         ? "Maela stays by the light while you listen to the second signal. When you ask if the other tag is hers, she says, “No. I just got used to carrying it.”"
@@ -327,7 +328,7 @@
         : chapter ? '<a class="button action" href="#play">Return to story →</a>'
         : quick ? '<button type="button" class="button action" data-act="new-run">Run again →</button>'
         : '<a class="button action" href="#world">Enter Cairnrelay →</a>';
-      screen.innerHTML = `<section class="field-finale panel"><p class="eyebrow">${quick ? "Signal run" : chapter ? "Episode 01 cleared" : "Prologue cleared"}</p>
+      screen.innerHTML = `<section class="field-finale panel">${window.cairnScenes.render(visual, "field-place", true)}<p class="eyebrow">${quick ? "Signal run" : chapter ? "Episode 01 cleared" : "Prologue cleared"}</p>
         <h1 id="page-title" tabindex="-1">${title}</h1><p>${text}</p>
         <div class="field-actions">${forward}
           ${quick ? '<a class="button" href="#play">Story</a>' : '<a class="button" href="#signal-run">Try a signal run</a>'}
@@ -353,7 +354,8 @@
       const second = relay || (!quick && !replay && index >= split);
       const offset = second && !relay ? split : 0;
       const length = quick || replay ? queue.length : second ? rooms.length - split : split;
-      onScene(quick ? "Signal run" : second ? "Ghost Relay" : "Blackout");
+      const visual = quick || second ? "ghost" : index ? "service" : "blackout";
+      onScene(quick ? "Signal run" : second ? "Ghost Relay" : "Blackout", "", visual, "prologue");
       const tag = quick ? "Signal run" : second ? "Prologue · Ghost Relay" : "Prologue · Blackout";
       screen.innerHTML = `<div class="field-shell">
         <div class="field-hud">
@@ -365,6 +367,7 @@
         </div>
         <div class="field-stage">
           <section class="field-scene">
+            ${window.cairnScenes.render(visual, "field-place")}
             ${illustration(room.icon)}
             <div class="scene-copy"><p class="eyebrow">${room.name}</p><h1 id="page-title" tabindex="-1">${room.title}</h1><p>${room.story}</p></div>
             <p class="scene-status"><i></i><span id="device-status">Veybit on comms</span><span class="scene-code">RX · ${String(index + 1).padStart(2, "0")}</span></p>

@@ -3,6 +3,7 @@
   const endings = window.cairnEndings;
   const intercepts = window.cairnIntercepts ?? {};
   const echoes = window.cairnEchoes;
+  const scenes = window.cairnScenes;
   const key = "cryptic-code-cairnrelay-v1";
   const gear = {
     spool: { name: "Pocket Spool", mark: "↶", text: "Clear two Trace once per job." },
@@ -109,8 +110,9 @@
   function fragment(id, expanded = false) {
     const echo = echoes[id];
     if (!echo || !complete(id)) return "";
-    return `<details class="memory-slip"${expanded ? " open" : ""}><summary>${echo.title}</summary><p>${echo.text}</p>
-      ${id === "bb84" ? '<button type="button" class="button quiet" data-echo-audio>Play the knock</button>' : ""}</details>`;
+    return `<details class="memory-slip"${expanded ? " open" : ""}><summary>${echo.title}</summary>
+      <div class="relic-detail">${scenes.relic(id)}<div><p>${echo.text}</p>
+      ${id === "bb84" ? '<button type="button" class="button quiet" data-echo-audio>Play the knock</button>' : ""}</div></div></details>`;
   }
 
   function begin(id) {
@@ -225,6 +227,7 @@
       </g>
       <g stroke="#b0a9aa" fill="none" opacity=".22"><ellipse cx="397" cy="261" rx="330" ry="155"/><ellipse cx="397" cy="261" rx="271" ry="124"/><path d="M0 261h800M397 18v463"/></g>
       <polyline points="${districts.map(region => region.point.join(",")).join(" ")}" fill="none" stroke="#d4bf92" stroke-width="1.5" stroke-dasharray="3 5" opacity=".78"/>
+      <polyline class="opened-route" points="${districts.filter(allowed).map(region => region.point.join(",")).join(" ")}" fill="none" stroke-width="2"/>
     </svg>`;
   }
 
@@ -343,13 +346,24 @@
     </svg>`;
   }
 
-  function world(region) {
+  function phase(region) {
+    if (region === last && state.ending) return "aftermath";
+    if (decided(region)) return "departure";
+    if (finished(region)) return "decision";
+    return region.jobs.some(job => complete(job.id)) ? "trail" : "arrival";
+  }
+
+  function world(region, beat) {
     const open = allowed(region);
     const next = nextJob(region);
     const main = region.quests.map(id => region.jobs.find(job => job.id === id));
     const extras = region.jobs.filter(job => !region.quests.includes(job.id));
     const stats = standing();
-    return `<div class="cairn-header">${heading("Cryptic Code · The Mourning Circuit", "Cairnrelay", "A city of borrowed voices. One night to find out who took them.")}<div class="cairn-nav">${open && next ? `<a class="button action quick-job" href="${jobLink(next)}">Next job →</a>` : ""}<button type="button" class="button" data-book="kit">Field kit</button></div></div>
+    const status = { arrival: "Arrival", trail: "On the trail", decision: "Decision ahead", departure: "Route open", aftermath: "After the dispatch" }[beat];
+    return `<div class="chapter-banner">${scenes.render(region.id, "chapter-art", beat !== "arrival")}
+      <div class="chapter-copy">${heading(`Cairnrelay · ${pad(region.index + 1)} / ${pad(districts.length)}`, region.name, region.signal)}
+      ${open ? `<span class="chapter-phase">${status}</span>` : ""}</div>
+      <div class="cairn-nav">${open && next ? `<a class="button action quick-job" href="${jobLink(next)}">Next job →</a>` : ""}<button type="button" class="button" data-book="kit">Field kit</button></div></div>
       <div class="cairn-grid">
         <section class="map-wrap cairn-panel">
           ${mapView(region)}
@@ -357,8 +371,8 @@
           <div class="cairn-stats" aria-label="Operator status"><span>Rank <b>${stats.rank}</b></span><span><b>${stats.xp}</b> XP</span><span>Witness <b>${stats.trust}</b></span><span>Evidence <b>${stats.proof}</b></span></div>
         </section>
         <section class="cairn-panel district-panel" aria-labelledby="district-title">
-          <p class="eyebrow">District ${pad(region.index + 1)} · ${open ? region.signal : "Incoming route"}</p>
-          <h2 id="district-title">${region.name}</h2>
+          <p class="eyebrow">District ${pad(region.index + 1)}</p>
+          <h2 id="district-title">${open ? "The dispatch" : "Incoming route"}</h2>
           ${open ? `<p class="district-scene">${region.scene}</p><blockquote class="district-dialogue">${portrait(region)}<div><footer>${region.speaker} <span>· ${region.role}</span></footer><p>${region.line}</p></div></blockquote>
           <p class="cairn-note">${region.orders}</p>
           ${next ? `<a class="button action" href="${jobLink(next)}">Open next job →</a>` : ""}
@@ -370,16 +384,18 @@
       </div>`;
   }
 
-  function mount(screen, hash) {
+  function mount(screen, hash, onScene = () => {}) {
     const requested = byRegion.get(hash.split("/")[1]);
     const region = requested && allowed(requested) ? requested : firstOpen();
     function draw(message = "") {
-      const ending = endings[state.ending];
-      const content = hash === "ending" && ending
-        ? `<div class="cairn-ending cairn-panel">${skyline()}<div class="dawn-story">${heading("Dawn · Cairnrelay", ending.name, ending.text)}
+      const ending = hash === "ending" ? endings[state.ending] : null;
+      const beat = ending ? "ending" : phase(region);
+      onScene(ending ? "Dawn" : region.name, ending ? last.id : region.id, ending ? state.ending : region.id, beat);
+      const content = ending
+        ? `<div class="cairn-ending cairn-panel">${scenes.render(state.ending, "ending-art", true)}<div class="dawn-story">${heading("Dawn · Cairnrelay", ending.name, ending.text)}
             <p>${ending.after}</p><p>${ending.coda.lines[state.choices[ending.coda.district]] ?? ""}</p>
             <button type="button" class="button action" data-book="log">Open journal</button> <a class="button" href="#world/root">Revisit final dispatch</a></div></div>`
-        : world(region);
+        : world(region, beat);
       screen.innerHTML = `<div class="cairn-shell"><p class="cairn-flash" role="status"${message ? "" : " hidden"}>${message}</p>${content}</div>`;
       const root = screen.firstElementChild;
       root.addEventListener("click", event => {
@@ -392,7 +408,6 @@
       });
     }
     draw();
-    return hash === "ending" && state.ending ? { name: "Dawn", region: last.id } : { name: region.name, region: region.id };
   }
 
   window.cairn = {

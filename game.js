@@ -98,9 +98,16 @@
   const inOperation = chapter => missions.filter(mission => mission.chapter === chapter);
   const continueOp = operation => operation.find(mission => !Object.hasOwn(state.done, mission.id)) ?? operation[0];
 
-  function scene(name, region = "") {
+  function scene(name, region = "", visual = region || "blackout", beat = "arrival") {
     place.textContent = name;
     regionId = region;
+    const body = document.body;
+    const [accent, wash, , night] = window.cairnScenes.palette(visual);
+    body.dataset.scene = visual;
+    body.dataset.beat = beat;
+    body.style.setProperty("--scene-accent", accent);
+    body.style.setProperty("--scene-wash", wash);
+    body.style.setProperty("--scene-night", night);
   }
 
   function intro(label, heading, brief) {
@@ -159,7 +166,8 @@
     const badge = isDrill ? "Recall" : difficulty[op.level];
     const number = isDrill ? drill.index + 1 : job ? job.jobs.findIndex(item => item.id === mission.id) + 1 : mission.position + 1;
     const total = isDrill ? drill.queue.length : job ? job.jobs.length : op.missions.length;
-    const dispatch = packet ? `<aside class="packet-dispatch"><span class="eyebrow">${job.speaker} · Incoming</span><p>${packet.brief}</p></aside>` : "";
+    const dispatch = packet ? `<aside class="packet-dispatch">${window.cairnScenes.render(job.id, "intercept-art")}
+      <div><span class="eyebrow">${job.speaker} · Incoming</span><p>${packet.brief}</p></div></aside>` : "";
     screen.innerHTML = `<div class="dashboard"><div class="primary">
       ${intro(label, mission.title, mission.brief)}
       ${dispatch}
@@ -285,13 +293,12 @@
     if (hash === "world" || hash.startsWith("world/") || hash === "ending" || (jobId && !world.gate(jobId))) {
       view = "world";
       document.body.dataset.mode = "world";
-      const position = world.mount(screen, jobId ? "world" : hash);
-      scene(position.name, position.region);
+      world.mount(screen, jobId ? "world" : hash, scene);
     } else if (jobId && world.begin(jobId)) {
       view = "job";
       document.body.dataset.mode = "job";
       const { region } = world.dispatch(jobId);
-      scene(region.name, region.id);
+      scene(region.name, region.id, region.id, "intercept");
       renderMission(byId.get(jobId));
     } else if (typeof fieldMode === "string") {
       view = "field";
@@ -389,7 +396,12 @@
       : view === "job" ? window.cairn.nextAction(current.id)
       : next ? `<a class="button action" href="${links(next.id)}">Next mission →</a>`
         : '<button type="button" class="button action" data-book="log">Open field journal</button>';
-    const receipt = view === "job" ? `<p class="packet-receipt"><strong>Filed in your journal.</strong> ${world.dispatch(current.id).receipt}</p>${world.fragment(current.id, true)}` : "";
+    let receipt = "";
+    if (view === "job") {
+      const memory = world.fragment(current.id, true);
+      document.body.dataset.beat = memory ? "discovery" : "clear";
+      receipt = `<p class="packet-receipt"><strong>Filed in your journal.</strong> ${world.dispatch(current.id).receipt}</p>${memory}`;
+    }
     feedback.innerHTML = `<p class="success">${clean ? "First-pass clear" : "Mission cleared"}${gain ? ` · +${gain} XP` : ""}</p>${receipt}<p class="explain">${current.result}</p>
       <details class="deep"><summary>How it worked</summary><p>${current.theory}</p></details>
       ${canSave ? "" : '<p class="storage-note">This browser blocked local saving. Progress lasts for this tab only.</p>'}${forward}`;
