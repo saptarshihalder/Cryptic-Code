@@ -167,3 +167,16 @@ body .field-finale { background: radial-gradient(ellipse at 93% 70%, #37445e, #1
 @media (prefers-reduced-motion: reduce) {
   #screen > * { animation: none; }
 }
+
+.memory-slip {
+  margin: 8px 0;
+  padding: 8px 11px;
+  border: 1px solid #7b6b58;
+  border-radius: 5px;
+  background: #292c39;
+}
+.memory-slip summary { color: #f2d5a8; font: 1.04rem/1.4 Georgia, "Times New Roman", serif; }
+.memory-slip p { max-width: 64ch; margin: 7px 0 3px; color: #ede3d2; font: .98rem/1.52 Georgia, "Times New Roman", serif; }
+.memory-slip .button { min-height: 30px; padding: 4px 0; }
+.dawn-story > p:not(.eyebrow) { max-width: 61ch; color: #ede5d9; font: 1.03rem/1.58 Georgia, "Times New Roman", serif; margin: 0 0 13px; }
+.dawn-story > p:last-of-type { color: #f6dcb4; margin-bottom: 18px; }

@@ -2,6 +2,7 @@
   const story = window.cairnStory;
   const endings = window.cairnEndings;
   const intercepts = window.cairnIntercepts ?? {};
+  const echoes = window.cairnEchoes;
   const key = "cryptic-code-cairnrelay-v1";
   const gear = {
     spool: { name: "Pocket Spool", mark: "↶", text: "Clear two Trace once per job." },
@@ -103,6 +104,13 @@
       `Veybit filed the result with the other ${region.name} records.`
     ];
     return { region, brief, receipt };
+  }
+
+  function fragment(id, expanded = false) {
+    const echo = echoes[id];
+    if (!echo || !complete(id)) return "";
+    return `<details class="memory-slip"${expanded ? " open" : ""}><summary>${echo.title}</summary><p>${echo.text}</p>
+      ${id === "bb84" ? '<button type="button" class="button quiet" data-echo-audio>Play the knock</button>' : ""}</details>`;
   }
 
   function begin(id) {
@@ -287,7 +295,14 @@
   function ledger() {
     const recorded = districts.filter(region => decided(region) || region.jobs.some(job => complete(job.id)));
     const stats = standing();
-    return `<section class="cairn-panel book-card"><p class="eyebrow">Signal log</p><h3>Recovered records</h3>
+    const echoIds = Object.keys(echoes);
+    const found = echoIds.filter(complete);
+    const nextEcho = echoIds.find(id => !complete(id));
+    return `<section class="cairn-panel book-card">
+      <p class="eyebrow">${found.length} of ${echoIds.length} fragments recovered</p><h3>What the city kept</h3>
+      ${found.map(id => fragment(id)).join("")}
+      ${nextEcho ? `<p class="cairn-note">Next fragment · ${byJob.get(nextEcho).name}</p>` : ""}
+    </section><section class="cairn-panel book-card"><p class="eyebrow">Signal log</p><h3>Recovered records</h3>
       <p class="cairn-note">${stats.trust} witness choices · ${stats.proof} evidence choices · ${stats.side} side jobs</p>
       ${recorded.length ? recorded.map(region => `<details class="cairn-log"><summary>${region.name}</summary>${decided(region) ? `<p>${region.options[state.choices[region.id]].outcome}</p>` : ""}
         ${region.jobs.filter(job => complete(job.id)).map(job => `<p><strong>${job.title}</strong> ${dispatch(job.id).receipt} ${job.result}</p>`).join("")}</details>`).join("") : '<p class="cairn-note">The first records come in from Brine Gate.</p>'}
@@ -361,7 +376,8 @@
     function draw(message = "") {
       const ending = endings[state.ending];
       const content = hash === "ending" && ending
-        ? `<div class="cairn-ending cairn-panel">${skyline()}<div>${heading("Dawn · Cairnrelay", ending.name, ending.text)}
+        ? `<div class="cairn-ending cairn-panel">${skyline()}<div class="dawn-story">${heading("Dawn · Cairnrelay", ending.name, ending.text)}
+            <p>${ending.after}</p><p>${ending.coda.lines[state.choices[ending.coda.district]] ?? ""}</p>
             <button type="button" class="button action" data-book="log">Open journal</button> <a class="button" href="#world/root">Revisit final dispatch</a></div></div>`
         : world(region);
       screen.innerHTML = `<div class="cairn-shell"><p class="cairn-flash" role="status"${message ? "" : " hidden"}>${message}</p>${content}</div>`;
@@ -380,7 +396,7 @@
   }
 
   window.cairn = {
-    mount, desk, resume, dispatch, gate, begin, encounter, mistake, repair, use, clear, nextAction,
+    mount, desk, resume, dispatch, fragment, gate, begin, encounter, mistake, repair, use, clear, nextAction,
     jammed: () => Boolean(fight && fight.trace >= fight.max && !fight.cleared)
   };
 })();

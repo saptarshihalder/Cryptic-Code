@@ -389,7 +389,7 @@
       : view === "job" ? window.cairn.nextAction(current.id)
       : next ? `<a class="button action" href="${links(next.id)}">Next mission →</a>`
         : '<button type="button" class="button action" data-book="log">Open field journal</button>';
-    const receipt = view === "job" ? `<p class="packet-receipt"><strong>Filed in your journal.</strong> ${world.dispatch(current.id).receipt}</p>` : "";
+    const receipt = view === "job" ? `<p class="packet-receipt"><strong>Filed in your journal.</strong> ${world.dispatch(current.id).receipt}</p>${world.fragment(current.id, true)}` : "";
     feedback.innerHTML = `<p class="success">${clean ? "First-pass clear" : "Mission cleared"}${gain ? ` · +${gain} XP` : ""}</p>${receipt}<p class="explain">${current.result}</p>
       <details class="deep"><summary>How it worked</summary><p>${current.theory}</p></details>
       ${canSave ? "" : '<p class="storage-note">This browser blocked local saving. Progress lasts for this tab only.</p>'}${forward}`;
@@ -494,6 +494,10 @@
   });
 
   document.addEventListener("click", event => {
+    if (event.target.closest("[data-echo-audio]")) {
+      window.fieldOps.knock();
+      return;
+    }
     const section = event.target.closest("[data-book]");
     if (section) {
       openBook(section.dataset.book);

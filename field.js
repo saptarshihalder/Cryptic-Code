@@ -3,18 +3,18 @@
   const rooms = [
     {
       type: "shift", name: "Find the signal", title: "Someone’s on the other side.",
-      story: "A call slips through before Cairnrelay goes dark. Veybit needs the receiver to read HELP.",
+      story: "The lights go out one platform at a time. Two short taps and a long one come through the receiver. Veybit needs the dial to read HELP.",
       target: "HELP", key: 3, device: "Signal receiver", icon: "wave",
       hint: "Tap Back three times. K walks back through J and I to H.",
-      win: "A voice comes through. “You found me. Now get the power back.”",
+      win: "A voice comes through. “I’m under the platform. Can you leave a light on up there?”",
       skill: "Moving every letter by the same amount is a Caesar shift.", lesson: "shift"
     },
     {
       type: "power", name: "Restore power", title: "The lights are out.",
-      story: "Bring the service door back online. Tap switches to send exactly nine units of power.",
+      story: "The red lamp above the stairs is dark. Send exactly nine units of power to light it and open the service door.",
       goal: 9, device: "Power bank", icon: "power",
       hint: "The switches add up. Turn on 8 and 1.",
-      win: "The lights flicker on. The service door slides open.",
+      win: "The lamp lights a dry patch on the stairs. Someone down below says, “There you are.”",
       skill: "A number built from on/off switches is written in binary.", lesson: "binary"
     },
     {
@@ -22,7 +22,7 @@
       story: "Each switch flips the number directly above it. Make the two rows match.",
       input: 12, goal: 6, device: "Light scanner", icon: "grid",
       hint: "Flip only the positions where the two patterns differ. Leave matching lights alone.",
-      win: "The scanner accepts the pattern. You’re through.",
+      win: "The scanner opens. Under its glass, somebody has left two paper tram timetables folded into little boats.",
       skill: "XOR flips a bit when the matching mask bit is 1.", lesson: "xor"
     },
     {
@@ -30,7 +30,7 @@
       story: "The lift is at 9. Take five steps around the dial. Watch what comes after 11.",
       start: 9, distance: 5, device: "Lift controller", icon: "dial",
       hint: "One press moves one stop clockwise. After 11, the next stop is 0.",
-      win: "The lift meets you on the other side of the loop.",
+      win: "The lift comes around. Through its wire floor you can see the lamp you left on.",
       skill: "Counting on a loop uses modular arithmetic.", lesson: "mod"
     },
     {
@@ -38,7 +38,7 @@
       story: "Give the decoder six units of power. Then roll its letters back until it says OPEN.",
       goal: 6, target: "OPEN", key: 4, device: "Rescue hatch", icon: "hatch",
       hint: "Power up with 4 + 2, then roll back four places.",
-      win: "The hatch opens. Your contact is out. A second transmission lights up the receiver.",
+      win: "Maela comes through the hatch with two tags in her fist. She puts one away before she tells you her name.",
       skill: "You put binary and a Caesar shift together without a new rule."
     },
     {
@@ -96,23 +96,30 @@
     try { localStorage.setItem(storage, JSON.stringify(state)); } catch {}
   }
 
-  function playTone(success = false) {
-    if (!state.sound) return;
+  function tones(notes) {
     try {
       audio ??= new AudioContext();
       if (audio.state === "suspended") audio.resume().catch(() => {});
       const start = audio.currentTime;
-      (success ? [440, 554, 660] : [260]).forEach((frequency, i) => {
+      for (const [frequency, offset, duration] of notes) {
         const tone = audio.createOscillator(), volume = audio.createGain();
-        const when = start + i * .075;
+        const when = start + offset;
         tone.frequency.value = frequency;
         volume.gain.setValueAtTime(.055, when);
-        volume.gain.exponentialRampToValueAtTime(.001, when + .13);
+        volume.gain.exponentialRampToValueAtTime(.001, when + duration);
         tone.connect(volume).connect(audio.destination);
         tone.start(when);
-        tone.stop(when + .14);
-      });
+        tone.stop(when + duration + .01);
+      }
     } catch {}
+  }
+
+  function knock() {
+    tones([[240, 0, .08], [240, .17, .08], [188, .38, .35]]);
+  }
+
+  function playTone(success = false) {
+    if (state.sound) tones(success ? [[440, 0, .13], [554, .075, .13], [660, .15, .13]] : [[260, 0, .13]]);
   }
 
   function shuffle() {
@@ -314,8 +321,8 @@
       onScene(quick ? "Signal run" : chapter ? "Blackout" : "Cairnrelay approaches");
       const title = quick ? "Signal run complete." : chapter ? "You got them out." : "The relay is secure.";
       const text = quick ? "Three fresh packets, cleared in one run." : chapter
-        ? "You decoded the call, restored power, and opened the rescue hatch. That second signal is waiting."
-        : "Veybit catches a voice through the repaired relay. “It’s me again. Come to Brine Gate. I need you to read what they put on my tag.”";
+        ? "Maela stays by the light while you listen to the second signal. When you ask if the other tag is hers, she says, “No. I just got used to carrying it.”"
+        : "Veybit catches Maela on the repaired relay. “Meet me at Brine Gate. I need someone else to read the tags. I’ve read them so many times I don’t know what they say anymore.”";
       const forward = chapter && !replay ? '<button type="button" class="button action" data-act="second">Follow the second signal →</button>'
         : chapter ? '<a class="button action" href="#play">Return to story →</a>'
         : quick ? '<button type="button" class="button action" data-act="new-run">Run again →</button>'
@@ -475,12 +482,13 @@
         if (quick && index + 1 === queue.length) state.runs++;
         save();
       }
-      playTone(won);
+      if (won && room === rooms[0] && state.sound) knock();
+      else playTone(won);
       paint(action);
     }
 
     start();
   }
 
-  window.fieldOps = { mount, record: () => ({ cleared: state.cleared, total: rooms.length, runs: state.runs }) };
+  window.fieldOps = { mount, knock, record: () => ({ cleared: state.cleared, total: rooms.length, runs: state.runs }) };
 })();
