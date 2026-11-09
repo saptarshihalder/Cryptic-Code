@@ -68,6 +68,7 @@
   ];
 
   const split = 5;
+  const onward = ["Light the stairs", "Bypass the scanner", "Call the lift", "Open the hatch", "Meet the caller", "Intercept the command", "Secure the route", "Finish the prologue"];
   const mod = (n, size) => (n % size + size) % size;
   const binary = n => n.toString(2).padStart(4, "0");
   const choose = items => items[Math.floor(Math.random() * items.length)];
@@ -331,7 +332,7 @@
       screen.innerHTML = `<section class="field-finale panel">${window.cairnScenes.render(visual, "field-place", true)}<p class="eyebrow">${quick ? "Signal run" : chapter ? "Episode 01 cleared" : "Prologue cleared"}</p>
         <h1 id="page-title" tabindex="-1">${title}</h1><p>${text}</p>
         <div class="field-actions">${forward}
-          ${quick ? '<a class="button" href="#play">Story</a>' : '<a class="button" href="#signal-run">Try a signal run</a>'}
+          ${quick ? '<a class="button" href="#play">Story</a>' : state.cleared >= split ? '<a class="button" href="#night-calls">Answer a Night Call</a>' : ""}
           ${!quick && !chapter ? '<a class="button quiet" href="#play/replay">Replay Blackout</a> <a class="button quiet" href="#play/relay">Replay Ghost Relay</a>' : ""}
         </div>
       </section>`;
@@ -407,8 +408,8 @@
         root.querySelector(".field-steps .current")?.classList.add("done");
         root.querySelector("#device-status").textContent = "Access granted";
         footer.innerHTML = `<div class="field-win"><p class="eyebrow">✓ Access granted</p><p>${room.win}</p><p class="field-skill">${room.skill}</p></div>
-          <div class="field-actions"><button type="button" class="button action" data-act="next">Continue →</button>
-          ${room.lesson ? `<a class="button quiet" href="#mission/${room.lesson}">Try a related puzzle ↗</a>` : ""}</div>`;
+          <div class="field-actions"><button type="button" class="button action" data-act="next">${quick ? "Continue" : onward[rooms.indexOf(room)]} →</button>
+          ${room.lesson ? `<details class="field-related"><summary>Practice this move</summary><a class="button quiet" href="#mission/${room.lesson}">Try a related puzzle ↗</a></details>` : ""}</div>`;
         footer.querySelector("button").focus();
       } else {
         footer.innerHTML = `<div class="field-actions"><button type="button" class="button quiet" data-act="hint" aria-expanded="${hinted}" aria-controls="field-hint">Need a nudge?</button></div>
@@ -493,5 +494,5 @@
     start();
   }
 
-  window.fieldOps = { mount, knock, record: () => ({ cleared: state.cleared, total: rooms.length, runs: state.runs }) };
+  window.fieldOps = { mount, knock, record: () => ({ cleared: state.cleared, total: rooms.length, runs: state.runs, blackout: state.cleared >= split }) };
 })();

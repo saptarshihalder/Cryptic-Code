@@ -152,6 +152,11 @@
       `<label class="choice"><input type="radio" name="answer" value="${i}" required> <span>${choice}</span></label>`).join("")}</fieldset>`;
   }
 
+  function routeMeter({ region, routeStep, cleared }) {
+    return `<span class="route-count">${cleared}/${region.quests.length} route jobs cleared</span><span class="route-marks" aria-hidden="true">${region.quests.map((_, i) =>
+      `<i class="${i < cleared ? "passed" : i + 1 === routeStep ? "current" : ""}"></i>`).join("")}</span>`;
+  }
+
   function renderMission(mission, isDrill = false) {
     current = mission;
     attempts = [];
@@ -164,15 +169,17 @@
     const label = isDrill ? `Recall run <span>· ${drill.index + 1} of ${drill.queue.length}</span>`
       : job ? `${job.name} <span>· Field job</span>` : `Operation ${pad(mission.chapter + 1)} <span>· ${op.name}</span>`;
     const badge = isDrill ? "Recall" : difficulty[op.level];
-    const number = isDrill ? drill.index + 1 : job ? job.jobs.findIndex(item => item.id === mission.id) + 1 : mission.position + 1;
-    const total = isDrill ? drill.queue.length : job ? job.jobs.length : op.missions.length;
+    const number = isDrill ? drill.index + 1 : packet ? packet.routeStep : mission.position + 1;
+    const total = isDrill ? drill.queue.length : job ? job.quests.length : op.missions.length;
+    const sequence = packet && !packet.routeStep ? "Side job" : `${pad(number)} / ${pad(total)} <span aria-hidden="true">—</span> ${job ? "Route job" : "Mission"}`;
     const dispatch = packet ? `<aside class="packet-dispatch">${window.cairnScenes.render(job.id, "intercept-art")}
       <div><span class="eyebrow">${job.speaker} · Incoming</span><p>${packet.brief}</p></div></aside>` : "";
     screen.innerHTML = `<div class="dashboard"><div class="primary">
       ${intro(label, mission.title, mission.brief)}
       ${dispatch}
       <section class="mission panel" aria-labelledby="mission-heading">
-        <div class="mission-head"><h2 class="eyebrow" id="mission-heading">${pad(number)} / ${pad(total)} <span aria-hidden="true">—</span> ${job ? "Intercept" : "Mission"}</h2><span class="eyebrow">${badge}</span></div>
+        <div class="mission-head"><h2 class="eyebrow" id="mission-heading">${sequence}</h2><span class="eyebrow">${badge}</span></div>
+        ${packet ? `<div class="route-meter" data-route-meter>${routeMeter(packet)}</div>` : ""}
         ${!isDrill && examples[mission.id] ? `<details class="mission-example"${op.level === "Starter" ? " open" : ""}><summary>Show me a quick demo</summary><p>${examples[mission.id]}</p></details>` : ""}
         <div class="packet"><samp class="signal${mission.signal.length <= 10 ? " short" : ""}">${mission.signal}</samp><p id="prompt">${mission.prompt}</p></div>
         <form class="answer" id="answer-form" aria-describedby="prompt">${response(mission.answer)}
@@ -223,6 +230,7 @@
     return `<section class="cairn-panel book-card"><p class="eyebrow">Playback history</p><h3>Signals cleared</h3>
       <p class="cairn-note">${field.cleared}/${field.total} prologue rooms · ${count()}/${missions.length} catalog signals · ${field.runs} random runs · ${state.runs} recall runs</p>
       <button type="button" class="button" data-book="signals">Open signal catalog</button>
+      ${field.blackout ? '<a class="button" href="#night-calls">Night Calls</a>' : ""}
       ${count() ? '<a class="button" href="#drill">Start recall run</a>' : ""}
     </section>`;
   }
@@ -290,7 +298,12 @@
     activeRoute = hash;
     const fieldMode = ({ play: "story", "play/replay": "replay", "play/relay": "relay", "signal-run": "run" })[hash];
     const jobId = hash.startsWith("job/") ? hash.slice(4) : "";
-    if (hash === "world" || hash.startsWith("world/") || hash === "ending" || hash.startsWith("counterfile/") || hash === "afterlight" || hash === "winter" || hash.startsWith("winter/") || (jobId && !world.gate(jobId))) {
+    const night = hash === "night-calls" || hash.startsWith("night-calls/");
+    if (night && window.fieldOps.record().blackout) {
+      view = "world";
+      document.body.dataset.mode = "world";
+      window.cairnNightCalls.mount(screen, hash.split("/")[1], scene);
+    } else if (hash === "world" || hash.startsWith("world/") || hash === "ending" || hash.startsWith("counterfile/") || hash === "afterlight" || hash === "winter" || hash.startsWith("winter/") || (jobId && !world.gate(jobId))) {
       view = "world";
       document.body.dataset.mode = "world";
       world.mount(screen, jobId ? "world" : hash, scene);
@@ -300,10 +313,14 @@
       const { region } = world.dispatch(jobId);
       scene(region.name, region.id, region.id, "intercept");
       renderMission(byId.get(jobId));
-    } else if (typeof fieldMode === "string") {
+    } else if (typeof fieldMode === "string" || night) {
       view = "field";
       document.body.dataset.mode = "field";
-      window.fieldOps.mount(screen, fieldMode, scene);
+      if (night) {
+        history.replaceState(null, "", "#play");
+        activeRoute = "play";
+      }
+      window.fieldOps.mount(screen, fieldMode ?? "story", scene);
     } else {
       document.body.dataset.mode = "course";
       if (hash === "drill" && count()) {
@@ -322,7 +339,13 @@
         if (hash === "drill") openBook("log");
       }
     }
-    if (focus && !book.open) focusTitle();
+    if (focus && !book.open) {
+      const decision = hash.startsWith("world/") && hash.endsWith("/decision") && screen.querySelector("#district-decision-title");
+      if (decision) {
+        decision.focus({ preventScroll: true });
+        decision.scrollIntoView({ block: "start" });
+      } else focusTitle();
+    }
     if (pane) openBook(pane);
   }
 
@@ -398,13 +421,16 @@
         : '<button type="button" class="button action" data-book="log">Open field journal</button>';
     let receipt = "";
     if (view === "job") {
+      const packet = world.dispatch(current.id);
+      screen.querySelector("[data-route-meter]").innerHTML = routeMeter(packet);
       const memory = world.fragment(current.id, true);
       document.body.dataset.beat = memory ? "discovery" : "clear";
-      receipt = `<p class="packet-receipt"><strong>Filed in your journal.</strong> ${world.dispatch(current.id).receipt}</p>${memory}`;
+      receipt = `<p class="packet-receipt"><strong>${memory ? "Memory recovered" : "What came through"}</strong> ${packet.receipt}</p>${memory}`;
     }
     feedback.innerHTML = `<p class="success">${clean ? "First-pass clear" : "Mission cleared"}${gain ? ` · +${gain} XP` : ""}</p>${receipt}<p class="explain">${current.result}</p>
+      ${view === "job" ? `<div class="job-forward">${forward}</div>` : ""}
       <details class="deep"><summary>How it worked</summary><p>${current.theory}</p></details>
-      ${canSave ? "" : '<p class="storage-note">This browser blocked local saving. Progress lasts for this tab only.</p>'}${forward}`;
+      ${canSave ? "" : '<p class="storage-note">This browser blocked local saving. Progress lasts for this tab only.</p>'}${view === "job" ? "" : forward}`;
     feedback.tabIndex = -1;
     feedback.focus();
   }

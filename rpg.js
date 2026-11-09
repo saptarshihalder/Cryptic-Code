@@ -107,7 +107,7 @@
       `An extra signal comes in from ${region.name}. Follow it before you leave the district.`,
       `Veybit filed the result with the other ${region.name} records.`
     ];
-    return { region, brief, receipt };
+    return { region, brief, receipt, routeStep: region.quests.indexOf(id) + 1, cleared: region.quests.filter(complete).length };
   }
 
   function fragment(id, expanded = false) {
@@ -166,12 +166,15 @@
   function nextAction(id) {
     const region = byJob.get(id);
     const next = nextJob(region);
+    const decision = `<a class="button action" href="${worldLink(region)}/decision">${region === last ? "Choose the final dispatch" : decided(region) ? "Read the decision" : "Make the district decision"} →</a>`;
     if (fileOpen(region) && !chronicle.progress(region.id)) {
-      return `<a class="button action" href="${fileLink(region)}">Open counterfile →</a> <a class="button" href="${worldLink(region)}">Return to district</a>`;
+      return `${decision} <a class="button" href="${fileLink(region)}">Open counterfile</a>`;
     }
-    return region.quests.includes(id) && next
-      ? `<a class="button action" href="${jobLink(next)}">Next job →</a> <a class="button" href="${worldLink(region)}">District map</a>`
-      : `<a class="button action" href="${worldLink(region)}">${finished(region) && !decided(region) ? "Return to the relay →" : "Return to district →"}</a>`;
+    if (region.quests.includes(id) && next) {
+      const title = region.jobs.find(job => job.id === next).title.replace(/\.$/, "");
+      return `<a class="button action" href="${jobLink(next)}">Next · ${title} →</a> <a class="button" href="${worldLink(region)}">District map</a>`;
+    }
+    return finished(region) ? decision : `<a class="button action" href="${worldLink(region)}">Return to district →</a>`;
   }
 
   function kitToggle(id) {
@@ -269,19 +272,20 @@
 
   function decisionView(region) {
     if (!allowed(region) || !finished(region)) return "";
+    const title = text => `<h3 id="district-decision-title" class="eyebrow" tabindex="-1">${text}</h3>`;
     if (region === last) {
       const variants = Object.entries(endings).map(([id, entry]) => {
         if (id === "witness" && !hasWitnessRoute()) return '<p class="cairn-note">Sealed report requires two witness choices, two evidence choices, and two side jobs.</p>';
         return `<button class="choice" type="button" data-ending="${id}"><strong>${entry.action}</strong><span>${entry.cost}</span></button>`;
       }).join("");
-      return `<section class="cairn-decision"><p class="eyebrow">Final dispatch</p><p>${region.reveal}</p>${variants}
+      return `<section class="cairn-decision">${title("Final dispatch")}<p>${region.reveal}</p>${variants}
         ${state.ending ? '<a class="button quiet" href="#ending">Read your last ending ↗</a>' : ""}</section>`;
     }
     if (decided(region)) {
       const choice = region.options[state.choices[region.id]];
-      return `<section class="cairn-decision"><p class="eyebrow">Decision recorded</p><p>${choice.outcome}</p><a class="button action" href="${worldLink(districts[region.index + 1])}">Travel onward →</a></section>`;
+      return `<section class="cairn-decision">${title("Decision recorded")}<p>${choice.outcome}</p><a class="button action" href="${worldLink(districts[region.index + 1])}">Travel to ${districts[region.index + 1].name} →</a></section>`;
     }
-    return `<section class="cairn-decision"><p class="eyebrow">Choose how to leave</p><p>${region.reveal}</p><p>${region.choice}</p>
+    return `<section class="cairn-decision">${title("Choose how to leave")}<p>${region.reveal}</p><p>${region.choice}</p>
       ${region.options.map((choice, i) => `<button class="choice" type="button" data-choice="${i}"><strong>${choice.name}</strong><span>${choice.kind === "trust" ? "Build witness trust" : "Keep evidence"}</span></button>`).join("")}</section>`;
   }
 
@@ -376,7 +380,7 @@
     return `<div class="chapter-banner">${scenes.render(region.id, "chapter-art", beat !== "arrival")}
       <div class="chapter-copy">${heading(`Cairnrelay · ${pad(region.index + 1)} / ${pad(districts.length)}`, region.name, region.signal)}
       ${open ? `<span class="chapter-phase">${status}</span>` : ""}</div>
-      <div class="cairn-nav">${open && next ? `<a class="button action quick-job" href="${jobLink(next)}">Next job →</a>` : ""}<button type="button" class="button" data-book="kit">Field kit</button></div></div>
+      <div class="cairn-nav">${open && next ? `<a class="button action quick-job" href="${jobLink(next)}">Next job →</a>` : ""}${open ? '<a class="button" href="#night-calls">Night Calls</a>' : ""}<button type="button" class="button" data-book="kit">Field kit</button></div></div>
       <div class="cairn-grid">
         <section class="map-wrap cairn-panel">
           ${mapView(region)}

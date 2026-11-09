@@ -1,0 +1,61 @@
+.call-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  gap: 5px;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.call-stages li {
+  min-width: 0;
+  border: 1px solid #8b95ac55;
+  border-radius: 5px;
+  padding: 8px 10px;
+  background: #111b2b;
+  color: #c3cddd;
+  font-size: .82rem;
+}
+.call-stages li[aria-current] {
+  color: #121a27;
+  background: var(--scene-accent);
+  border-color: var(--scene-accent);
+  font-weight: 700;
+}
+.call-stages li.passed { color: var(--scene-accent); }
+.call-signal {
+  display: block;
+  padding: 16px 12px;
+  border: 1px solid #8b95ac70;
+  border-left: 3px solid var(--scene-accent);
+  border-radius: 5px;
+  background: #101824;
+  color: var(--scene-accent);
+  font: 600 clamp(1rem, 4vw, 1.5rem)/1.4 ui-monospace, monospace;
+  letter-spacing: .11em;
+  overflow-wrap: anywhere;
+}
+.call-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 7px; }
+.call-options .choice { display: grid; gap: 3px; text-align: left; }
+.call-options .choice span { color: #c7d4e7; font-size: .83rem; }
+.call-options .choice:hover { border-color: var(--scene-accent); }
+.call-back { margin-top: 9px; }
+.call-confirm {
+  margin: 8px 0 12px;
+  padding: 8px 11px;
+  border-left: 2px solid var(--scene-accent);
+  background: #131d2d;
+  color: var(--scene-accent);
+}
+.route-meter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 4px; }
+.route-count { color: #c7d4e7; font-size: .8rem; }
+.route-marks { display: flex; gap: 3px; }
+.route-marks i { width: 16px; height: 4px; border-radius: 3px; background: #54617a; }
+.route-marks i.passed { background: var(--scene-accent); }
+.route-marks i.current { outline: 1px solid var(--scene-accent); }
+.job-forward { display: flex; flex-wrap: wrap; gap: 6px; }
+#district-decision-title { scroll-margin-top: 88px; }
+.field-related { color: var(--muted); font-size: .82rem; }
+.field-related summary { cursor: pointer; }
+@media (max-width: 470px) {
+  .call-stages li { padding: 7px; font-size: .74rem; }
+}
