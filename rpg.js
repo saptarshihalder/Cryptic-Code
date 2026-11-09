@@ -1,6 +1,7 @@
 (() => {
   const story = window.cairnStory;
   const endings = window.cairnEndings;
+  const intercepts = window.cairnIntercepts ?? {};
   const key = "cryptic-code-cairnrelay-v1";
   const gear = {
     spool: { name: "Pocket Spool", mark: "↶", text: "Clear two Trace once per job." },
@@ -34,6 +35,7 @@
       done, choices,
       kit: Array.isArray(saved?.kit) ? [...new Set(saved.kit)].filter(id => typeof id === "string" && Object.hasOwn(gear, id)).slice(0, 2) : ["spool", "lantern"],
       ending: typeof saved?.ending === "string" && Object.hasOwn(endings, saved.ending) ? saved.ending : "",
+      pending: byJob.has(saved?.pending) ? saved.pending : "",
       seen: Array.isArray(saved?.seen) ? [...new Set(saved.seen)].filter(id => typeof id === "string" && Object.hasOwn(endings, id)) : []
     };
   }
@@ -87,15 +89,36 @@
     return region && allowed(region) && (!region.quests.includes(id) || complete(id) || nextJob(region) === id) ? region : null;
   }
 
+  function resume() {
+    if (!tutorialDone()) return "play";
+    if (state.pending && !complete(state.pending) && gate(state.pending)) return `job/${state.pending}`;
+    if (state.ending) return "ending";
+    return `world/${firstOpen().id}`;
+  }
+
+  function dispatch(id) {
+    const region = byJob.get(id);
+    const [brief, receipt] = intercepts[id] ?? [
+      `An extra signal comes in from ${region.name}. Follow it before you leave the district.`,
+      `Veybit filed the result with the other ${region.name} records.`
+    ];
+    return { region, brief, receipt };
+  }
+
   function begin(id) {
     const region = gate(id);
     if (!region) return null;
-    fight = { id, region, trace: 0, max: state.kit.includes("plate") ? 4 : 3, used: new Set(), cleared: false };
+    const kit = state.kit.slice();
+    fight = { id, region, kit, trace: 0, max: kit.includes("plate") ? 4 : 3, used: new Set(), cleared: false };
+    if (!complete(id) && state.pending !== id) {
+      state.pending = id;
+      save();
+    }
     return region;
   }
 
   function mistake() {
-    if (state.kit.includes("quiet") && !fight.used.has("quiet")) {
+    if (fight.kit.includes("quiet") && !fight.used.has("quiet")) {
       fight.used.add("quiet");
       return "Quiet Coil absorbed that miss.";
     }
@@ -109,7 +132,7 @@
   }
 
   function use(id) {
-    if (!fight || fight.cleared || !state.kit.includes(id) || !owned(id) || gear[id].passive || fight.used.has(id)) return false;
+    if (!fight || fight.cleared || !fight.kit.includes(id) || !owned(id) || gear[id].passive || fight.used.has(id)) return false;
     if (id === "spool" && fight.trace === 0) return false;
     fight.used.add(id);
     if (id === "spool") fight.trace = Math.max(0, fight.trace - 2);
@@ -122,6 +145,7 @@
     if (complete(id)) return 0;
     const before = standing().xp;
     state.done[id] = clean ? 2 : 1;
+    if (state.pending === id) state.pending = "";
     save();
     return standing().xp - before;
   }
@@ -160,7 +184,7 @@
   }
 
   function encounter() {
-    const equipped = state.kit.map(id => {
+    const equipped = fight.kit.map(id => {
       const item = gear[id];
       const spent = fight.used.has(id);
       return `<div class="fight-tool"><span class="tool-mark" aria-hidden="true">${item.mark}</span><div><strong>${item.name}</strong><p>${item.text}</p></div>
@@ -250,7 +274,7 @@
 
   function inventory() {
     return `<section class="cairn-panel" aria-labelledby="kit-title"><p class="eyebrow">Loadout · ${state.kit.length}/2 clips</p><h2 id="kit-title">Field kit</h2>
-      <p class="cairn-note">Clip two tools before a job. Reusable tools recharge when you start another job.</p>
+      <p class="cairn-note">Choose two tools. Your loadout and fresh tool charges take effect at the start of your next job.</p>
       <div class="kit-list">${Object.entries(gear).map(([id, item]) => {
         const equipped = state.kit.includes(id);
         const available = owned(id);
@@ -263,12 +287,45 @@
   function ledger() {
     const recorded = districts.filter(region => decided(region) || region.jobs.some(job => complete(job.id)));
     const stats = standing();
-    return `<div class="cairn-header">${heading("Operator file", "Ilex Ruun", "Your equipment, witnesses, and recovered transmissions.")}<a class="button" href="#world">← District map</a></div>
-      <div class="cairn-grid">${inventory()}<section class="cairn-panel"><p class="eyebrow">Signal log</p><h2>Recovered records</h2>
+    return `<section class="cairn-panel book-card"><p class="eyebrow">Signal log</p><h3>Recovered records</h3>
       <p class="cairn-note">${stats.trust} witness choices · ${stats.proof} evidence choices · ${stats.side} side jobs</p>
       ${recorded.length ? recorded.map(region => `<details class="cairn-log"><summary>${region.name}</summary>${decided(region) ? `<p>${region.options[state.choices[region.id]].outcome}</p>` : ""}
-        ${region.jobs.filter(job => complete(job.id)).map(job => `<p><strong>${job.title}</strong> ${job.result}</p>`).join("")}</details>`).join("") : '<p class="cairn-note">The first records come in from Brine Gate.</p>'}
-      ${state.seen.length ? `<p class="cairn-note">Endings seen: ${state.seen.map(id => endings[id].name).join(" · ")}</p><a href="#ending" class="button">Read last ending</a>` : ""}</section></div>`;
+        ${region.jobs.filter(job => complete(job.id)).map(job => `<p><strong>${job.title}</strong> ${dispatch(job.id).receipt} ${job.result}</p>`).join("")}</details>`).join("") : '<p class="cairn-note">The first records come in from Brine Gate.</p>'}
+      ${state.seen.length ? `<p class="cairn-note">Endings seen: ${state.seen.map(id => endings[id].name).join(" · ")}</p><a href="#ending" class="button">Read last ending</a>` : ""}</section>`;
+  }
+
+  function desk(slot, pane, locationId) {
+    if (pane === "map") {
+      const region = byRegion.get(locationId) ?? firstOpen();
+      slot.innerHTML = `<section class="map-wrap cairn-panel book-map">${mapView(region)}${routeList(region)}</section>`;
+      return;
+    }
+    if (pane === "log") {
+      slot.innerHTML = ledger();
+      return;
+    }
+    const draw = (message = "", equip = "") => {
+      slot.innerHTML = `<div><p class="cairn-flash" role="status"${message ? "" : " hidden"}>${message}</p>${inventory()}</div>`;
+      slot.firstElementChild.addEventListener("click", event => {
+        const button = event.target.closest("[data-equip]");
+        if (button) draw(kitToggle(button.dataset.equip), button.dataset.equip);
+      });
+      if (equip) slot.querySelector(`[data-equip="${equip}"]`)?.focus({ preventScroll: true });
+    };
+    draw();
+  }
+
+  function portrait(region) {
+    const [top, coat] = [["#bb9472","#574457"],["#d0b38b","#78554a"],["#a99189","#4c526f"],["#c1a595","#49536e"],["#c8ad90","#695662"],["#8ab5c0","#3e637b"],["#bb9472","#574457"]][region.index];
+    return `<svg class="speaker-portrait" viewBox="0 0 54 64" aria-hidden="true">
+      <rect width="54" height="64" fill="#1a263a"/>
+      <path d="M4 60 11 43l14-7 16 5 11 19" fill="${coat}"/>
+      <path d="m25 43 2-12 11-5 1 16-6 7Z" fill="${top}" opacity=".8"/>
+      <path d="M17 18l9-10 14 6 3 15-9 12-12-7Z" fill="${top}"/>
+      <path d="m15 25-2-11 10-10 17 4 5 14-8-3-5-7-5 11-6 9Z" fill="#282a3b"/>
+      <path d="M28 25h4m6 0h3" stroke="#342d39" stroke-linecap="round"/>
+      <path d="M4 59h46M7 8v8m0-8h8" stroke="#bcaa94" stroke-opacity=".55"/>
+    </svg>`;
   }
 
   function world(region) {
@@ -277,7 +334,7 @@
     const main = region.quests.map(id => region.jobs.find(job => job.id === id));
     const extras = region.jobs.filter(job => !region.quests.includes(job.id));
     const stats = standing();
-    return `<div class="cairn-header">${heading("Cryptic Code · The Mourning Circuit", "Cairnrelay", "A city of borrowed voices. One night to find out who took them.")}<div class="cairn-nav">${open && next ? `<a class="button action quick-job" href="${jobLink(next)}">Next job →</a>` : ""}<a class="button" href="#journal">Kit & journal</a><a class="button quiet" href="#play/replay">Replay prologue ↗</a></div></div>
+    return `<div class="cairn-header">${heading("Cryptic Code · The Mourning Circuit", "Cairnrelay", "A city of borrowed voices. One night to find out who took them.")}<div class="cairn-nav">${open && next ? `<a class="button action quick-job" href="${jobLink(next)}">Next job →</a>` : ""}<button type="button" class="button" data-book="kit">Field kit</button></div></div>
       <div class="cairn-grid">
         <section class="map-wrap cairn-panel">
           ${mapView(region)}
@@ -287,7 +344,7 @@
         <section class="cairn-panel district-panel" aria-labelledby="district-title">
           <p class="eyebrow">District ${pad(region.index + 1)} · ${open ? region.signal : "Incoming route"}</p>
           <h2 id="district-title">${region.name}</h2>
-          ${open ? `<p class="district-scene">${region.scene}</p><blockquote><p>${region.line}</p><footer>${region.speaker} <span>· ${region.role}</span></footer></blockquote>
+          ${open ? `<p class="district-scene">${region.scene}</p><blockquote class="district-dialogue">${portrait(region)}<div><footer>${region.speaker} <span>· ${region.role}</span></footer><p>${region.line}</p></div></blockquote>
           <p class="cairn-note">${region.orders}</p>
           ${next ? `<a class="button action" href="${jobLink(next)}">Open next job →</a>` : ""}
           <details class="cairn-log" open><summary>Route jobs · ${region.quests.filter(complete).length}/${region.quests.length}</summary>${jobList(main)}</details>
@@ -301,30 +358,29 @@
   function mount(screen, hash) {
     const requested = byRegion.get(hash.split("/")[1]);
     const region = requested && allowed(requested) ? requested : firstOpen();
-    function draw(message = "", equip = "") {
+    function draw(message = "") {
       const ending = endings[state.ending];
-      const content = hash === "journal" ? ledger() : hash === "ending" && ending
+      const content = hash === "ending" && ending
         ? `<div class="cairn-ending cairn-panel">${skyline()}<div>${heading("Dawn · Cairnrelay", ending.name, ending.text)}
-            <a class="button action" href="#journal">Open journal →</a> <a class="button" href="#world/root">Revisit final dispatch</a></div></div>`
+            <button type="button" class="button action" data-book="log">Open journal</button> <a class="button" href="#world/root">Revisit final dispatch</a></div></div>`
         : world(region);
       screen.innerHTML = `<div class="cairn-shell"><p class="cairn-flash" role="status"${message ? "" : " hidden"}>${message}</p>${content}</div>`;
       const root = screen.firstElementChild;
       root.addEventListener("click", event => {
         const button = event.target.closest("button");
         if (!button) return;
-        if (button.dataset.equip) draw(kitToggle(button.dataset.equip), button.dataset.equip);
-        else if (button.hasAttribute("data-choice") && pick(region, Number(button.dataset.choice))) {
-          draw(region.reward ? `${gear[region.reward].name} recovered. Open Kit & journal to equip it.` : "Decision recorded.");
+        if (button.hasAttribute("data-choice") && pick(region, Number(button.dataset.choice))) {
+          draw(region.reward ? `${gear[region.reward].name} recovered. Equip it in the Fieldbook.` : "Decision recorded.");
           screen.querySelector(".cairn-decision a")?.focus();
         } else if (button.dataset.ending && finish(button.dataset.ending)) location.hash = "ending";
       });
-      if (equip) root.querySelector(`[data-equip="${equip}"]`)?.focus({ preventScroll: true });
     }
     draw();
+    return hash === "ending" && state.ending ? { name: "Dawn", region: last.id } : { name: region.name, region: region.id };
   }
 
   window.cairn = {
-    mount, tutorialDone, gate, begin, encounter, mistake, repair, use, clear, nextAction,
+    mount, desk, resume, dispatch, gate, begin, encounter, mistake, repair, use, clear, nextAction,
     jammed: () => Boolean(fight && fight.trace >= fight.max && !fight.cleared)
   };
 })();

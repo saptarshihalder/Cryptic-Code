@@ -3,7 +3,7 @@
   const rooms = [
     {
       type: "shift", name: "Find the signal", title: "Someone’s on the other side.",
-      story: "Veybit picked up a scrambled distress call. Move each letter back until the receiver reads HELP.",
+      story: "A call slips through before Cairnrelay goes dark. Veybit needs the receiver to read HELP.",
       target: "HELP", key: 3, device: "Signal receiver", icon: "wave",
       hint: "Tap Back three times. K walks back through J and I to H.",
       win: "A voice comes through. “You found me. Now get the power back.”",
@@ -140,19 +140,19 @@
     return `<svg class="field-art" viewBox="0 0 600 470" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
       <defs>
         <radialGradient id="pip-light" cx=".67" cy=".6" r=".55">
-          <stop stop-color="#994df3" stop-opacity=".78"/><stop offset=".65" stop-color="#462c98" stop-opacity=".44"/><stop offset="1" stop-color="#17102e" stop-opacity="0"/>
+          <stop stop-color="#697c9c" stop-opacity=".78"/><stop offset=".65" stop-color="#394a70" stop-opacity=".44"/><stop offset="1" stop-color="#182337" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="pip-shell" x1="0" y1="0" x2=".92" y2="1">
-          <stop stop-color="#f6eaff"/><stop offset=".36" stop-color="#bbafff"/><stop offset=".77" stop-color="#7773e0"/><stop offset="1" stop-color="#3f3a98"/>
+          <stop stop-color="#efe4ce"/><stop offset=".36" stop-color="#bfc2c4"/><stop offset=".77" stop-color="#7188a5"/><stop offset="1" stop-color="#435777"/>
         </linearGradient>
         <linearGradient id="pip-visor" x1="0" y1=".12" x2=".9" y2="1">
-          <stop stop-color="#15124e"/><stop offset=".61" stop-color="#342583"/><stop offset="1" stop-color="#4c2d9a"/>
+          <stop stop-color="#1b2944"/><stop offset=".61" stop-color="#253653"/><stop offset="1" stop-color="#3c5474"/>
         </linearGradient>
         <linearGradient id="pip-rail" x2="0" y2="1">
-          <stop stop-color="#9366d5" stop-opacity="0"/><stop offset=".58" stop-color="#ba67fb" stop-opacity=".62"/><stop offset="1" stop-color="#64e7ef" stop-opacity=".1"/>
+          <stop stop-color="#7786aa" stop-opacity="0"/><stop offset=".58" stop-color="#a69bba" stop-opacity=".62"/><stop offset="1" stop-color="#a3d0d7" stop-opacity=".1"/>
         </linearGradient>
         <linearGradient id="pip-orbit" x1="0" y1="0" x2="1" y2=".38">
-          <stop stop-color="#c049ec" stop-opacity=".08"/><stop offset=".5" stop-color="#bc79fe"/><stop offset="1" stop-color="#5ae7ed" stop-opacity=".12"/>
+          <stop stop-color="#b9a581" stop-opacity=".08"/><stop offset=".5" stop-color="#dbc39e"/><stop offset="1" stop-color="#a7d1d7" stop-opacity=".12"/>
         </linearGradient>
       </defs>
       <rect width="600" height="470" fill="url(#pip-light)"/>
@@ -161,27 +161,27 @@
         <path d="M145 369h392m-436-15h460M67 347h492M16 405h570m-586 39h600"/>
       </g>
       <path d="M54 317c84-37 175-18 212-6 40 13 146 33 242-10 27-12 45-29 42-40-4-16-43-24-90-24" fill="none" stroke="url(#pip-orbit)" stroke-width="1.4" opacity=".8"/>
-      <g fill="#a996fa" opacity=".52">
+      <g fill="#a6b3c9" opacity=".52">
         <circle cx="303" cy="104" r="2"/><circle cx="524" cy="147" r="2"/><circle cx="239" cy="363" r="1.7"/><circle cx="149" cy="296" r="1.7"/><circle cx="556" cy="222" r="2"/>
-        <path d="M493 109h12m-6-6v12m-275 58h8m-4-4v8" fill="none" stroke="#e2b5ff"/>
+        <path d="M493 109h12m-6-6v12m-275 58h8m-4-4v8" fill="none" stroke="#dfc9aa"/>
       </g>
       <g class="pip" transform="translate(439 288) scale(.9) rotate(9)">
-        <ellipse cx="-7" cy="136" rx="99" ry="8" fill="#1e174e" opacity=".6"/>
-        <path d="M-27 37c-26 7-67 32-83 58-4 8 1 14 11 11 27-8 51-24 70-42m57-25c22 4 58 22 77 42 7 7 3 14-7 13-25-3-52-15-75-29" fill="url(#pip-shell)" stroke="#b499fa" stroke-width="1.5"/>
-        <path d="M-62 46q62-24 122 0l-15 53-45 27-45-27Z" fill="url(#pip-shell)" stroke="#dcc4ff" stroke-width="1.5"/>
-        <path d="M-62 46q62-22 122 0-59 23-122 0Z" fill="#504ba9" stroke="#ded3ff" stroke-width="1.5"/>
-        <path d="M-12 68h24l6 8-18 14-18-14Z" fill="#484491" stroke="#a59bf1"/>
-        <g transform="translate(0 77) scale(.23)" fill="none" stroke="#84f4ee" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</g>
-        <path d="M-77-80l-13-29" fill="none" stroke="#afa4fc" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="-93" cy="-115" r="13" fill="#f34fd3" opacity=".24"/><circle cx="-93" cy="-115" r="6" fill="#ff86e6"/>
-        <path d="M-106-69q10-24 39-26l144 3q25 2 31 26l-6 38C94 14 58 36 2 36c-56 0-97-22-104-63Z" fill="url(#pip-shell)" stroke="#e2c6ff" stroke-width="2"/>
-        <path d="M-91-66q6-10 22-12l144 1q15 1 21 12l-5 31C85-4 54 18 3 18-49 18-82-2-88-33Z" fill="url(#pip-visor)" stroke="#31236b" stroke-width="2"/>
-        <path d="M-80-67q45-11 139-6" fill="none" stroke="#f4d6ff" stroke-opacity=".47" stroke-width="3" stroke-linecap="round"/>
-        <g class="pip-eyes" fill="none" stroke="#6ffff1" stroke-width="3.5" stroke-linecap="round">
+        <ellipse cx="-7" cy="136" rx="99" ry="8" fill="#1c2b46" opacity=".6"/>
+        <path d="M-27 37c-26 7-67 32-83 58-4 8 1 14 11 11 27-8 51-24 70-42m57-25c22 4 58 22 77 42 7 7 3 14-7 13-25-3-52-15-75-29" fill="url(#pip-shell)" stroke="#9cabc1" stroke-width="1.5"/>
+        <path d="M-62 46q62-24 122 0l-15 53-45 27-45-27Z" fill="url(#pip-shell)" stroke="#d9d3c8" stroke-width="1.5"/>
+        <path d="M-62 46q62-22 122 0-59 23-122 0Z" fill="#4e6483" stroke="#c4c9d0" stroke-width="1.5"/>
+        <path d="M-12 68h24l6 8-18 14-18-14Z" fill="#4a5f7d" stroke="#adb9ca"/>
+        <g transform="translate(0 77) scale(.23)" fill="none" stroke="#aed9da" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</g>
+        <path d="M-77-80l-13-29" fill="none" stroke="#b5bfd1" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="-93" cy="-115" r="13" fill="#d1aa71" opacity=".24"/><circle cx="-93" cy="-115" r="6" fill="#efc780"/>
+        <path d="M-106-69q10-24 39-26l144 3q25 2 31 26l-6 38C94 14 58 36 2 36c-56 0-97-22-104-63Z" fill="url(#pip-shell)" stroke="#e4d8c4" stroke-width="2"/>
+        <path d="M-91-66q6-10 22-12l144 1q15 1 21 12l-5 31C85-4 54 18 3 18-49 18-82-2-88-33Z" fill="url(#pip-visor)" stroke="#2a3b57" stroke-width="2"/>
+        <path d="M-80-67q45-11 139-6" fill="none" stroke="#e9dfcc" stroke-opacity=".47" stroke-width="3" stroke-linecap="round"/>
+        <g class="pip-eyes" fill="none" stroke="#b3e4e3" stroke-width="3.5" stroke-linecap="round">
           <ellipse cx="-35" cy="-29" rx="14" ry="19"/><ellipse cx="38" cy="-29" rx="14" ry="19"/>
           <path d="M-6-14q9 10 18 0" stroke-width="2.4"/>
         </g>
-        <path d="M-91-49-85-28m175-25-4 24" stroke="#b9ffff" stroke-opacity=".64" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M-91-49-85-28m175-25-4 24" stroke="#c1dce0" stroke-opacity=".64" stroke-width="2.5" stroke-linecap="round"/>
       </g>
       <path d="M216 381c66 21 161 22 231 1" fill="none" stroke="url(#pip-orbit)" stroke-width="1.3"/>
     </svg>`;
@@ -302,7 +302,7 @@
     }
   }
 
-  function mount(screen, mode) {
+  function mount(screen, mode, onScene = () => {}) {
     const quick = mode === "run";
     const relay = mode === "relay";
     const replay = mode === "replay" || relay;
@@ -311,10 +311,11 @@
     let root, room, value, tune, steps, won, hinted, message;
 
     function ending(chapter) {
+      onScene(quick ? "Signal run" : chapter ? "Blackout" : "Cairnrelay approaches");
       const title = quick ? "Signal run complete." : chapter ? "You got them out." : "The relay is secure.";
       const text = quick ? "Three fresh packets, cleared in one run." : chapter
         ? "You decoded the call, restored power, and opened the rescue hatch. That second signal is waiting."
-        : "You recovered a reused mask, changed a command, and patched the route. Veybit has a call from Brine Gate.";
+        : "Veybit catches a voice through the repaired relay. “It’s me again. Come to Brine Gate. I need you to read what they put on my tag.”";
       const forward = chapter && !replay ? '<button type="button" class="button action" data-act="second">Follow the second signal →</button>'
         : chapter ? '<a class="button action" href="#play">Return to story →</a>'
         : quick ? '<button type="button" class="button action" data-act="new-run">Run again →</button>'
@@ -345,7 +346,8 @@
       const second = relay || (!quick && !replay && index >= split);
       const offset = second && !relay ? split : 0;
       const length = quick || replay ? queue.length : second ? rooms.length - split : split;
-      const tag = quick ? "Signal run" : second ? "Episode 02 · Ghost Relay" : "Episode 01 · Blackout";
+      onScene(quick ? "Signal run" : second ? "Ghost Relay" : "Blackout");
+      const tag = quick ? "Signal run" : second ? "Prologue · Ghost Relay" : "Prologue · Blackout";
       screen.innerHTML = `<div class="field-shell">
         <div class="field-hud">
           <p class="eyebrow">${tag}</p>
@@ -368,7 +370,7 @@
             <p class="sr-only" role="status" id="field-announcement"></p>
           </section>
         </div>
-        <div class="field-links"><a href="#catalog">Mission catalog ↗</a>${quick ? '<a href="#play">Back to story ↗</a>' : '<a href="#signal-run">Signal run ↗</a>'}</div>
+        <div class="field-links"><button type="button" class="button quiet" data-book="signals">Signal catalog</button>${quick ? '<a href="#play" data-journey>Back to journey ↗</a>' : '<a href="#signal-run">Signal run ↗</a>'}</div>
       </div>`;
       root = screen.firstElementChild;
       root.addEventListener("click", handle);
@@ -431,7 +433,7 @@
         return;
       }
       if (action === "new-run") {
-        mount(screen, mode);
+        mount(screen, mode, onScene);
         return;
       }
       if (action === "second") {

@@ -3,48 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111021">
+  <meta name="theme-color" content="#111a2a">
   <meta name="description" content="Decode distress calls, crack a relay, and get your crew out.">
   <title>Cryptic / Code</title>
   <link rel="preload" href="./fonts/saira-latin.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./style.css?v=saira">
   <link rel="stylesheet" href="./field.css?v=cairn">
-  <link rel="stylesheet" href="./world.css">
+  <link rel="stylesheet" href="./world.css?v=journey">
+  <link rel="stylesheet" href="./journey.css">
   <script src="./course.js" defer></script>
-  <script src="./story.js" defer></script>
+  <script src="./story.js?v=journey" defer></script>
   <script src="./workbench.js" defer></script>
-  <script src="./field.js?v=cairn" defer></script>
-  <script src="./rpg.js" defer></script>
-  <script src="./game.js?v=cairn" defer></script>
+  <script src="./field.js?v=journey" defer></script>
+  <script src="./rpg.js?v=journey" defer></script>
+  <script src="./game.js?v=journey" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to mission</a>
-  <header class="top">
-    <a class="brand" href="#play" aria-label="Cryptic Code play">
-      <svg viewBox="0 0 34 26" width="32" height="25" aria-hidden="true"><path d="M4 22h6L25 3h-6L4 22Zm12 1h5l11-14h-5L16 23Z" fill="currentColor"/><circle cx="32" cy="4" r="1.5" fill="#72eee8"/></svg>
-      <span>Cryptic <b>/</b> Code</span>
+  <a class="skip" href="#main">Skip to scene</a>
+  <header class="journey-top">
+    <a class="journey-brand" href="#play" data-journey aria-label="Resume Cryptic Code">
+      <svg viewBox="0 0 34 26" width="32" height="25" aria-hidden="true"><path d="M4 22h6L25 3h-6L4 22Zm12 1h5l11-14h-5L16 23Z" fill="currentColor"/><circle cx="32" cy="4" r="1.5" fill="#efd2a0"/></svg>
+      <span>Cryptic / Code<small>The Mourning Circuit</small></span>
     </a>
-    <nav class="tabs" aria-label="Main">
-      <a href="#play" data-tab="play">Play</a>
-      <a href="#world" data-tab="world">World</a>
-      <a href="#catalog" data-tab="operations">Catalog</a>
-      <a href="#intel" data-tab="intel">Intel</a>
-      <a href="#archive" data-tab="archive">Archive</a>
+    <div id="journey-place" class="journey-place"></div>
+    <nav class="journey-nav" aria-label="Game">
+      <a href="#play" data-journey>Journey</a>
+      <button type="button" data-book="map">Map</button>
+      <button type="button" data-book="log">Fieldbook</button>
     </nav>
-    <span class="edition"><i></i> Signal online</span>
   </header>
 
   <div class="layout">
-    <aside class="rail">
-      <p class="eyebrow rail-label">Operations</p>
-      <nav id="rail" aria-label="Operations"></nav>
-      <a class="hub" href="../blog/timepass.html">← Game Hub</a>
-    </aside>
-
     <main id="main">
       <div id="screen"></div>
       <noscript><p>Turn on JavaScript to play Cryptic Code.</p></noscript>
     </main>
   </div>
+
+  <dialog id="fieldbook" aria-labelledby="book-title">
+    <div class="book-heading">
+      <div><p class="eyebrow">Operator file · Ilex Ruun</p><h2 id="book-title">Fieldbook</h2></div>
+      <form method="dialog"><button type="submit" class="button">Return to scene</button></form>
+    </div>
+    <nav class="book-tabs" aria-label="Fieldbook sections">
+      <button type="button" data-book="map">Map</button>
+      <button type="button" data-book="log">Journal</button>
+      <button type="button" data-book="kit">Kit</button>
+      <button type="button" data-book="signals">Signals</button>
+      <button type="button" data-book="notes">Notes</button>
+    </nav>
+    <div id="book-body"></div>
+  </dialog>
 </body>
 </html>
