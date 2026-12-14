@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a2a">
+  <meta name="description" content="Decode distress calls, crack a relay, and get your crew out.">
+  <title>Classic puzzles · Cryptic Code</title>
+  <link rel="preload" href="./fonts/saira-latin.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=saira">
+  <link rel="stylesheet" href="./field.css?v=cairn">
+  <link rel="stylesheet" href="./world.css?v=journey">
+  <link rel="stylesheet" href="./journey.css?v=echoes">
+  <link rel="stylesheet" href="./scenes.css">
+  <link rel="stylesheet" href="./chronicle.css">
+  <link rel="stylesheet" href="./winter.css">
+  <link rel="stylesheet" href="./night-calls.css">
+  <script src="./course.js" defer></script>
+  <script src="./story.js?v=afterlight" defer></script>
+  <script src="./workbench.js" defer></script>
+  <script src="./scenes.js" defer></script>
+  <script src="./counterfiles.js" defer></script>
+  <script src="./chronicle.js?v=winter" defer></script>
+  <script src="./winter-cases.js" defer></script>
+  <script src="./winter.js" defer></script>
+  <script src="./night-calls.js" defer></script>
+  <script src="./field.js?v=calls" defer></script>
+  <script src="./rpg.js?v=calls" defer></script>
+  <script src="./game.js?v=calls" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to scene</a>
+  <header class="journey-top">
+    <a class="journey-brand" href="#play" data-journey aria-label="Resume Cryptic Code">
+      <svg viewBox="0 0 34 26" width="32" height="25" aria-hidden="true"><path d="M4 22h6L25 3h-6L4 22Zm12 1h5l11-14h-5L16 23Z" fill="currentColor"/><circle cx="32" cy="4" r="1.5" fill="#efd2a0"/></svg>
+      <span>Cryptic / Code<small>The Mourning Circuit</small></span>
+    </a>
+    <div id="journey-place" class="journey-place"></div>
+    <nav class="journey-nav" aria-label="Game">
+      <a href="./index.html">Clicker</a>
+      <button type="button" data-book="map">Map</button>
+      <button type="button" data-book="log">Fieldbook</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <main id="main">
+      <div id="screen"></div>
+      <noscript><p>Turn on JavaScript to play Cryptic Code.</p></noscript>
+    </main>
+  </div>
+
+  <dialog id="fieldbook" aria-labelledby="book-title">
+    <div class="book-heading">
+      <div><p class="eyebrow">Operator file · Ilex Ruun</p><h2 id="book-title">Fieldbook</h2></div>
+      <form method="dialog"><button type="submit" class="button">Return to scene</button></form>
+    </div>
+    <nav class="book-tabs" aria-label="Fieldbook sections">
+      <button type="button" data-book="map">Map</button>
+      <button type="button" data-book="log">Journal</button>
+      <button type="button" data-book="kit">Kit</button>
+      <button type="button" data-book="signals">Signals</button>
+      <button type="button" data-book="notes">Notes</button>
+    </nav>
+    <div id="book-body"></div>
+  </dialog>
+</body>
+</html>
