@@ -2,67 +2,116 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111a2a">
-  <meta name="description" content="Decode distress calls, crack a relay, and get your crew out.">
-  <title>Cryptic / Code</title>
-  <link rel="preload" href="./fonts/saira-latin.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=saira">
-  <link rel="stylesheet" href="./field.css?v=cairn">
-  <link rel="stylesheet" href="./world.css?v=journey">
-  <link rel="stylesheet" href="./journey.css?v=echoes">
-  <link rel="stylesheet" href="./scenes.css">
-  <link rel="stylesheet" href="./chronicle.css">
-  <link rel="stylesheet" href="./winter.css">
-  <link rel="stylesheet" href="./night-calls.css">
-  <script src="./course.js" defer></script>
-  <script src="./story.js?v=afterlight" defer></script>
-  <script src="./workbench.js" defer></script>
-  <script src="./scenes.js" defer></script>
-  <script src="./counterfiles.js" defer></script>
-  <script src="./chronicle.js?v=winter" defer></script>
-  <script src="./winter-cases.js" defer></script>
-  <script src="./winter.js" defer></script>
-  <script src="./night-calls.js" defer></script>
-  <script src="./field.js?v=calls" defer></script>
-  <script src="./rpg.js?v=calls" defer></script>
-  <script src="./game.js?v=calls" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d101e">
+  <meta name="description" content="Learn cryptography through 57 hands-on challenges. Power the core, study ciphers and solve a mystery across seven districts of Cairnrelay.">
+  <title>Cryptic Code</title>
+  <link rel="icon" href="./relay/mark.svg">
+  <link rel="preload" as="image" href="./relay/art/brine.webp">
+  <link rel="preload" as="image" href="./relay/art/core.webp">
+  <link rel="stylesheet" href="./relay/play.css">
+  <script>
+    if (/^#(?:play|world|mission|job|night-calls|winter|afterlight|counterfile|ending|signal-run|journal|catalog|course|intel|archive|drill)(?:\/|$)/.test(location.hash)) {
+      location.replace('./classic.html' + location.hash)
+    }
+  </script>
+  <script defer src="./story.js"></script>
+  <script defer src="./relay/icons.js"></script>
+  <script defer src="./course.js"></script>
+  <script defer src="./workbench.js"></script>
+  <script defer src="./relay/checks.js"></script>
+  <script defer src="./relay/course.js"></script>
+  <script defer src="./relay/quick.js"></script>
+  <script defer src="./relay/study.js"></script>
+  <script defer src="./relay/engine.js"></script>
+  <script defer src="./relay/effects.js"></script>
+  <script defer src="./relay/play.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to scene</a>
-  <header class="journey-top">
-    <a class="journey-brand" href="#play" data-journey aria-label="Resume Cryptic Code">
-      <svg viewBox="0 0 34 26" width="32" height="25" aria-hidden="true"><path d="M4 22h6L25 3h-6L4 22Zm12 1h5l11-14h-5L16 23Z" fill="currentColor"/><circle cx="32" cy="4" r="1.5" fill="#efd2a0"/></svg>
-      <span>Cryptic / Code<small>The Mourning Circuit</small></span>
-    </a>
-    <div id="journey-place" class="journey-place"></div>
-    <nav class="journey-nav" aria-label="Game">
-      <a href="#play" data-journey>Journey</a>
-      <button type="button" data-book="map">Map</button>
-      <button type="button" data-book="log">Fieldbook</button>
+  <header>
+    <button class="brand" data-view="play" aria-label="Cryptic Code home">
+      <img src="./relay/mark.svg" width="35" height="39" alt="">
+      <span>Cryptic <b>Code</b></span>
+    </button>
+    <nav aria-label="Game">
+      <button data-view="play" aria-label="Play" aria-current="page"><i data-icon="gamepad-2"></i><span>Play</span></button>
+      <button data-view="course" aria-label="Course"><i data-icon="graduation-cap"></i><span>Course</span></button>
+      <button data-view="districts" aria-label="Districts"><i data-icon="map"></i><span>Districts</span></button>
+      <button data-view="journal" aria-label="Journal"><i data-icon="book-open"></i><span>Journal</span></button>
+      <button data-view="achievements" aria-label="Achievements"><i data-icon="trophy"></i><span>Achievements</span></button>
     </nav>
-  </header>
-
-  <div class="layout">
-    <main id="main">
-      <div id="screen"></div>
-      <noscript><p>Turn on JavaScript to play Cryptic Code.</p></noscript>
-    </main>
-  </div>
-
-  <dialog id="fieldbook" aria-labelledby="book-title">
-    <div class="book-heading">
-      <div><p class="eyebrow">Operator file · Ilex Ruun</p><h2 id="book-title">Fieldbook</h2></div>
-      <form method="dialog"><button type="submit" class="button">Return to scene</button></form>
+    <div class="tools">
+      <button id="sound" aria-label="Sound"><i data-icon="volume-2"></i></button>
+      <button data-view="settings" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
     </div>
-    <nav class="book-tabs" aria-label="Fieldbook sections">
-      <button type="button" data-book="map">Map</button>
-      <button type="button" data-book="log">Journal</button>
-      <button type="button" data-book="kit">Kit</button>
-      <button type="button" data-book="signals">Signals</button>
-      <button type="button" data-book="notes">Notes</button>
-    </nav>
-    <div id="book-body"></div>
+  </header>
+  <main>
+    <section class="stage" aria-label="Core">
+      <div class="vista"></div>
+      <canvas id="weather" aria-hidden="true"></canvas>
+      <button class="place" data-view="districts">
+        <i data-icon="map-pin"></i>
+        <span><small id="number"></small><strong id="district"></strong></span>
+        <i data-icon="chevron-right"></i>
+      </button>
+      <div class="readout">
+        <h1><i class="gem"></i><span id="bits">0</span><small>bits</small></h1>
+        <div class="rates">
+          <span><i data-icon="mouse-pointer-2"></i><b id="manual">1</b> per <span class="action-word">click</span></span>
+          <span><i data-icon="clock-3"></i><b id="auto">0</b> per sec</span>
+        </div>
+        <div id="charge" hidden>
+          <i data-icon="zap"></i><div class="meter"><div></div></div>
+          <span id="charge-value"></span>
+        </div>
+      </div>
+      <div class="light"></div>
+      <div class="under"></div>
+      <button id="core" aria-label="Decrypt the core" aria-describedby="instruction" aria-keyshortcuts="Space">
+        <img src="./relay/art/core.webp" alt="" draggable="false">
+      </button>
+      <button id="instruction"><i data-icon="mouse-pointer-click"></i><span><span class="action-word">Click</span> the core</span></button>
+      <div id="sparks" aria-hidden="true"></div>
+      <div id="rush" hidden></div>
+      <button id="packet" aria-label="Catch the golden packet" hidden><i class="gem"></i></button>
+      <div class="radio">
+        <div class="face" id="portrait"></div>
+        <div class="speech">
+          <div class="channel">
+            <strong id="speaker"></strong><i data-icon="audio-lines"></i>
+            <span id="progress"></span>
+          </div>
+          <div id="line" aria-live="polite"></div>
+          <div class="track"><div></div></div>
+        </div>
+        <button id="answer" data-view="call" hidden></button>
+      </div>
+      <noscript>Turn on JavaScript to play Cryptic Code.</noscript>
+    </section>
+    <aside aria-label="Upgrade shop">
+      <div class="shop-heading">
+        <h2><i data-icon="chevrons-up"></i>Upgrades</h2>
+        <div class="quantity" role="group" aria-label="Buy quantity">
+          <button data-qty="1" aria-pressed="true">×1</button>
+          <button data-qty="10" aria-pressed="false">×10</button>
+          <button data-qty="max" aria-pressed="false">Max</button>
+        </div>
+      </div>
+      <div id="shop"></div>
+      <div class="shop-base">
+        <span id="save-state" role="status"></span>
+        <button data-view="help"><i data-icon="circle-help"></i>How to play</button>
+      </div>
+    </aside>
+  </main>
+  <button id="return" data-view="play" hidden><i class="gem"></i><b></b><i data-icon="arrow-up"></i></button>
+  <div id="toast" role="status"></div>
+  <dialog aria-labelledby="dialog-title">
+    <div class="bar">
+      <h2 id="dialog-title"></h2>
+      <button aria-label="Close" id="close" autofocus><i data-icon="x"></i></button>
+    </div>
+    <div id="detail"></div>
   </dialog>
 </body>
 </html>
