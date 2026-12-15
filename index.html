@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0d101e">
-  <meta name="description" content="Learn cryptography through 57 hands-on challenges. Power the core, study ciphers and solve a mystery across seven districts of Cairnrelay.">
+  <meta name="description" content="A playable cryptography adventure. Walk between two worlds, follow hidden memories and uncover the truth behind Brine Gate.">
   <title>Cryptic Code</title>
   <link rel="icon" href="./relay/mark.svg">
-  <link rel="preload" as="image" href="./relay/art/brine.webp">
-  <link rel="preload" as="image" href="./relay/art/core.webp">
+  <link rel="preload" as="image" href="./relay/realm/0.webp">
+  <link rel="preload" as="image" href="./relay/realm/cast.webp">
   <link rel="stylesheet" href="./relay/play.css">
   <script>
     if (/^#(?:play|world|mission|job|night-calls|winter|afterlight|counterfile|ending|signal-run|journal|catalog|course|intel|archive|drill)(?:\/|$)/.test(location.hash)) {
@@ -20,77 +20,103 @@
   <script defer src="./course.js"></script>
   <script defer src="./workbench.js"></script>
   <script defer src="./relay/checks.js"></script>
+  <script defer src="./relay/labs.js"></script>
+  <script defer src="./relay/dispatch.js"></script>
+  <script defer src="./relay/seals.js"></script>
   <script defer src="./relay/course.js"></script>
   <script defer src="./relay/quick.js"></script>
   <script defer src="./relay/study.js"></script>
   <script defer src="./relay/engine.js"></script>
   <script defer src="./relay/effects.js"></script>
+  <script defer src="./relay/world.js"></script>
   <script defer src="./relay/play.js"></script>
 </head>
 <body>
   <header>
-    <button class="brand" data-view="play" aria-label="Cryptic Code home">
-      <img src="./relay/mark.svg" width="35" height="39" alt="">
-      <span>Cryptic <b>Code</b></span>
-    </button>
+    <button class="brand" data-view="play" aria-label="Cryptic Code home"><img src="./relay/mark.svg" alt=""><span>Cryptic Code</span></button>
     <nav aria-label="Game">
-      <button data-view="play" aria-label="Play" aria-current="page"><i data-icon="gamepad-2"></i><span>Play</span></button>
-      <button data-view="course" aria-label="Course"><i data-icon="graduation-cap"></i><span>Course</span></button>
-      <button data-view="districts" aria-label="Districts"><i data-icon="map"></i><span>Districts</span></button>
-      <button data-view="journal" aria-label="Journal"><i data-icon="book-open"></i><span>Journal</span></button>
-      <button data-view="achievements" aria-label="Achievements"><i data-icon="trophy"></i><span>Achievements</span></button>
+      <button data-view="play" aria-current="page" aria-label="Adventure"><i data-icon="compass"></i><span>Adventure</span></button>
+      <button data-view="districts" aria-label="Map"><i data-icon="map"></i><span>Map</span></button>
+      <button data-view="course" aria-label="Codex"><i data-icon="book-open"></i><span>Codex</span></button>
+      <button data-view="workshop" aria-label="Workshop"><i data-icon="hammer"></i><span>Workshop</span></button>
     </nav>
     <div class="tools">
-      <button id="sound" aria-label="Sound"><i data-icon="volume-2"></i></button>
-      <button data-view="settings" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
+      <button class="balance" title="Bits · Visit workshop" data-view="workshop"><i class="crystal"></i><b id="bits">0</b><span>bits</span></button>
+      <button id="sound" aria-label="Sound" title="Sound"><i data-icon="volume-2"></i></button>
+      <button data-view="settings" title="Settings" aria-label="Settings"><i data-icon="settings"></i></button>
     </div>
   </header>
-  <main>
-    <section class="stage" aria-label="Core">
+  <main class="stage" aria-label="Adventure">
+    <div id="camera">
       <div class="vista"></div>
-      <canvas id="weather" aria-hidden="true"></canvas>
-      <button class="place" data-view="districts">
-        <i data-icon="map-pin"></i>
-        <span><small id="number"></small><strong id="district"></strong></span>
-        <i data-icon="chevron-right"></i>
-      </button>
-      <div class="readout">
-        <h1><i class="gem"></i><span id="bits">0</span><small>bits</small></h1>
-        <div class="rates">
-          <span><i data-icon="mouse-pointer-2"></i><b id="manual">1</b> per <span class="action-word">click</span></span>
-          <span><i data-icon="clock-3"></i><b id="auto">0</b> per sec</span>
-        </div>
-        <div id="charge" hidden>
-          <i data-icon="zap"></i><div class="meter"><div></div></div>
-          <span id="charge-value"></span>
-        </div>
+      <div id="doorlight"></div>
+      <div id="scenery">
+        <button type="button" class="thing" id="chest" aria-label="Open treasure chest"><i class="object"></i></button>
+        <button type="button" class="thing" id="rune" aria-label="Inspect crystal"><i class="object base"></i><i class="object jewel"></i><span class="quest"><b>!</b></span></button>
+        <button type="button" class="thing" id="friend" aria-label="Talk"><i class="actor"></i><i class="talk-icon"><i data-icon="message-circle-more"></i></i></button>
+        <button type="button" class="thing" id="gate" aria-label="Inspect the gate"><i class="keyhole"><i data-icon="lock-keyhole"></i></i></button>
       </div>
-      <div class="light"></div>
-      <div class="under"></div>
-      <button id="core" aria-label="Decrypt the core" aria-describedby="instruction" aria-keyshortcuts="Space">
-        <img src="./relay/art/core.webp" alt="" draggable="false">
+      <div id="steps"></div>
+      <div id="hero" aria-hidden="true"><i class="actor"></i></div>
+      <div id="familiar" aria-hidden="true"><i class="object"></i></div>
+      <div id="loot"></div>
+      <div id="dust"></div>
+    </div>
+    <canvas id="weather" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <div id="hud">
+      <button id="location" data-view="districts">
+        <small id="number"></small>
+        <h1 id="district"></h1>
       </button>
-      <button id="instruction"><i data-icon="mouse-pointer-click"></i><span><span class="action-word">Click</span> the core</span></button>
-      <div id="sparks" aria-hidden="true"></div>
-      <div id="rush" hidden></div>
-      <button id="packet" aria-label="Catch the golden packet" hidden><i class="gem"></i></button>
-      <div class="radio">
-        <div class="face" id="portrait"></div>
-        <div class="speech">
-          <div class="channel">
-            <strong id="speaker"></strong><i data-icon="audio-lines"></i>
-            <span id="progress"></span>
-          </div>
-          <div id="line" aria-live="polite"></div>
-          <div class="track"><div></div></div>
-        </div>
-        <button id="answer" data-view="call" hidden></button>
+      <button id="phase" aria-pressed="false" title="Switch between the city and its memories">
+        <i data-icon="moon-star"></i><span>Echo sight</span><kbd>Q</kbd>
+      </button>
+    </div>
+    <div id="path-count"></div>
+    <section id="radio" aria-label="Current objective">
+      <div class="portrait"><div id="portrait" class="face"></div></div>
+      <div class="speech">
+        <div class="channel"><strong id="speaker"></strong><span id="progress"></span></div>
+        <div id="line" aria-live="polite"></div>
       </div>
-      <noscript>Turn on JavaScript to play Cryptic Code.</noscript>
+      <button id="answer" class="primary"></button>
     </section>
-    <aside aria-label="Upgrade shop">
+    <div id="controls">
+      <button data-view="journal" class="round" aria-label="Journal" title="Journal"><i data-icon="scroll-text"></i></button>
+      <div class="hints">
+        <span><kbd>A</kbd><kbd>D</kbd>Move</span><span><kbd>Space</kbd>Jump</span><span><kbd>E</kbd>Interact</span>
+        <span><i data-icon="mouse-pointer-2"></i>Click to move</span>
+      </div>
+      <div class="touch">
+        <button data-move="left" aria-label="Move left"><i data-icon="arrow-left"></i></button>
+        <button data-move="right" aria-label="Move right"><i data-icon="arrow-right"></i></button>
+        <button data-move="jump" aria-label="Jump"><i data-icon="arrow-up"></i></button>
+        <button data-move="act" aria-label="Interact"><i data-icon="sparkles"></i></button>
+      </div>
+      <button data-view="achievements" class="round" aria-label="Achievements" title="Achievements"><i data-icon="trophy"></i></button>
+    </div>
+    <div id="curtain"></div>
+    <noscript>Turn on JavaScript to play Cryptic Code.</noscript>
+  </main>
+  <dialog id="forge" aria-labelledby="work-title">
+    <div class="bar"><h2 id="work-title"><i data-icon="hammer"></i>Workshop</h2><button class="close" id="forge-close" aria-label="Close workshop"><i data-icon="x"></i></button></div>
+    <div class="workbench">
+      <div class="forge-core">
+        <button id="core" aria-label="Charge core"><img src="./relay/art/core.webp" draggable="false" alt=""></button>
+        <div>
+          <strong><i class="crystal"></i><span id="work-bits">0</span> bits</strong>
+          <div class="rates"><span><b id="manual">1</b> per <span class="action-word">click</span></span> · <span><b id="auto">0</b> per sec</span></div>
+          <button id="instruction">Hold the cube to earn bits</button>
+          <div id="charge" hidden>
+            <i data-icon="zap"></i><div class="meter"><div></div></div><span id="charge-value"></span>
+          </div>
+        </div>
+        <div id="sparks" aria-hidden="true"></div>
+      </div>
+      <button class="experiment" data-view="experiment"><i data-icon="radio"></i>Run the ticket experiment<i data-icon="arrow-right"></i></button>
       <div class="shop-heading">
-        <h2><i data-icon="chevrons-up"></i>Upgrades</h2>
+        <h2>Upgrades</h2>
         <div class="quantity" role="group" aria-label="Buy quantity">
           <button data-qty="1" aria-pressed="true">×1</button>
           <button data-qty="10" aria-pressed="false">×10</button>
@@ -98,19 +124,12 @@
         </div>
       </div>
       <div id="shop"></div>
-      <div class="shop-base">
-        <span id="save-state" role="status"></span>
-        <button data-view="help"><i data-icon="circle-help"></i>How to play</button>
-      </div>
-    </aside>
-  </main>
-  <button id="return" data-view="play" hidden><i class="gem"></i><b></b><i data-icon="arrow-up"></i></button>
-  <div id="toast" role="status"></div>
-  <dialog aria-labelledby="dialog-title">
-    <div class="bar">
-      <h2 id="dialog-title"></h2>
-      <button aria-label="Close" id="close" autofocus><i data-icon="x"></i></button>
     </div>
+    <div class="shop-base"><span id="save-state" role="status"></span><button data-view="help"><i data-icon="circle-help"></i>How to play</button></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <dialog id="panel" aria-labelledby="dialog-title">
+    <div class="bar"><h2 id="dialog-title"></h2><button class="close" aria-label="Close" id="close" autofocus><i data-icon="x"></i></button></div>
     <div id="detail"></div>
   </dialog>
 </body>

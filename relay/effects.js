@@ -17,21 +17,23 @@ window.createEffects = (s) => {
     const dt = Math.min(.1, (time - last) / 1000)
     last = time
     ctx.clearRect(0, 0, width, height)
-    const rain = [0, 5].includes(s.picks.length)
+    const echo=stage.classList.contains('echo')
     for (const p of particles) {
+      const t=time*.001
       if (p.glow) {
-        p.y = (p.y + p.speed * dt * .34) % 1
-        const x = width / 2 + (p.x - .5) * Math.min(width * .74, height * .6) + 10 * Math.sin(p.y * 5)
-        const y = height * (.73 - p.y * .47)
-        ctx.fillStyle = s.until > Date.now() ? '#ffec89' : '#92ffff'
-        ctx.globalAlpha = .88 * Math.sin(Math.PI * p.y)
-        ctx.fillRect(x, y, p.size, p.size)
-      } else if (rain) {
-        p.y = (p.y + p.speed * dt) % 1
-        const x = width * p.x - 16 * p.y
-        ctx.globalAlpha = .2 * p.speed
-        ctx.fillStyle = '#b9cfff'
-        ctx.fillRect(x, height * p.y, 1, 16 * p.speed)
+        const x=width*p.x
+        const y=height*p.y*.46
+        ctx.fillStyle = '#fff8dc'
+        ctx.globalAlpha = .45+.42*Math.sin(t*2+p.x*240)
+        ctx.fillRect(x-2,y,5,1)
+        ctx.fillRect(x,y-2,1,5)
+      } else {
+        p.y=(p.y+p.speed*dt*.068)%1
+        const x=width*p.x-55*Math.sin(p.y*5)+12*Math.sin(t*1.2+p.speed*13)
+        const y=height*(1-p.y)
+        ctx.globalAlpha=.85*Math.sin(Math.PI*p.y)
+        ctx.fillStyle=echo?'#83efff':p.speed>.8?'#ffb7c8':'#ffde81'
+        ctx.fillRect(x,y,p.size*1.5,p.size)
       }
     }
   }
@@ -85,7 +87,7 @@ window.createEffects = (s) => {
     if (reduced.matches || !s.motion) return
     const hero = core.getBoundingClientRect()
     const hit = packet ? packet.getBoundingClientRect() : hero
-    const box = stage.getBoundingClientRect()
+    const box = sparks.getBoundingClientRect()
     const x = hit.x - box.x + hit.width / 2
     const y = hit.y - box.y + hit.height / 2
     const r = hit.width / 2
