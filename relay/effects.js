@@ -7,8 +7,8 @@ window.createEffects = (s) => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let sound, width, height, active = true, request, last = 0
   const random = (a, b) => a + Math.random() * (b - a)
-  const particles = Array.from({ length: 74 }, (_, i) => ({
-    x: Math.random(), y: Math.random(), speed: random(.4, 1), size: random(1, 3), glow: i >= 48
+  const particles = Array.from({ length: 44 }, (_, i) => ({
+    x: Math.random(), y: Math.random(), speed: random(.4, 1), size: random(1, 3), glow: i >= 36
   }))
 
   function frame(time) {
@@ -18,9 +18,12 @@ window.createEffects = (s) => {
     last = time
     ctx.clearRect(0, 0, width, height)
     const echo=stage.classList.contains('echo')
+    const area=Number(stage.dataset.area)
+    const night=echo || area===3 || area===5
     for (const p of particles) {
       const t=time*.001
       if (p.glow) {
+        if (!night) continue
         const x=width*p.x
         const y=height*p.y*.46
         ctx.fillStyle = '#fff8dc'
@@ -30,10 +33,12 @@ window.createEffects = (s) => {
       } else {
         p.y=(p.y+p.speed*dt*.068)%1
         const x=width*p.x-55*Math.sin(p.y*5)+12*Math.sin(t*1.2+p.speed*13)
-        const y=height*(1-p.y)
+        const y=height*(night?1-p.y:p.y)
+        const size=Math.round(p.size)
         ctx.globalAlpha=.85*Math.sin(Math.PI*p.y)
-        ctx.fillStyle=echo?'#83efff':p.speed>.8?'#ffb7c8':'#ffde81'
-        ctx.fillRect(x,y,p.size*1.5,p.size)
+        ctx.fillStyle=echo?'#83efff':area===2?'#ffac7e':night?'#fff3bf':p.speed>.8?'#f8e097':'#fdf5ce'
+        ctx.fillRect(Math.round(x),Math.round(y),size*2,size)
+        if(!night && size>1)ctx.fillRect(Math.round(x)+size,Math.round(y)-size,size,size)
       }
     }
   }

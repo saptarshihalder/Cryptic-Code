@@ -61,7 +61,7 @@ header, nav, .brand, .tools, nav button, .rates, .rates > span, .place, #instruc
   flex: none;
   display: inline-block;
   aspect-ratio: 1;
-  background: url(art/items.webp) var(--pos,0% 0%) / 400% 300% no-repeat;
+  background: url(pixel/items.png) var(--pos,0% 0%) / 400% 300% no-repeat;
   image-rendering: pixelated;
 }
 .gem { --pos: 0% 100%; width: 20px }
@@ -284,13 +284,24 @@ nav button[aria-current]::before { content:''; position:absolute; bottom:-4px; l
 .tools button, .close, .round, .touch button { width: 39px; height: 39px; display: grid; place-items: center; color: #ddddee; border: 1px solid #ffffff25; background:#ffffff07; border-radius: 9px }
 .tools .balance { display:flex; gap:7px; border:1px solid #98b3d647; background:#070a18; font-size:14px; width:auto; padding:0 14px; margin-right:7px; color:#cbdaee }
 .balance b { font-size: 16px; color: white }
-.crystal { flex: none; display:inline-block; background: url(realm/objects.webp) 49.17% 46% / 542.86% 320.71%; aspect-ratio:231/391; height:25px; filter: drop-shadow(0 0 5px #0bffe56b) }
+.crystal { flex: none; display:inline-block; background: url(pixel/crystal.png) center/contain no-repeat; aspect-ratio:21/35; height:25px; filter: drop-shadow(0 0 5px #0bffe56b) }
 .stage { position: relative; isolation: isolate; height: calc(100dvh - var(--header)); overflow: hidden; user-select:none; -webkit-user-select:none; touch-action:none; container-type: size; --floor:27.5% }
-#camera { position:absolute; inset:0 auto 0 0; height:calc(var(--rise, 1) * 100%); width:max(100%,144cqh); --unit: min(1cqh, 1.55cqw); --buddy:calc(13 * var(--unit)); cursor:crosshair; will-change:transform }
+#camera { position:absolute; inset:0 auto 0 0; height:100%; width:max(100%,144cqh); --unit: min(1cqh, 1.55cqw); --buddy:calc(13 * var(--unit)); cursor:crosshair; will-change:transform }
 .vista, #weather, .shade, #curtain, #dust, #sparks { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
-[data-area="1"] { --rise:.903 }
-[data-area="1"] .vista { mask-image:linear-gradient(black 85%,transparent) }
-.vista { background: #252658 var(--view) center/100% 100% no-repeat; transition:filter .5s }
+.vista, .vista::before, .vista::after, .actor, .object, .face, .crystal, #core img, .scene, .forge-core, .seal-banner, .stone, .stone::before {
+  image-rendering: pixelated
+}
+.vista { overflow:hidden; background:#1c3646; transition:filter .4s }
+.vista::before, .vista::after { content:''; position:absolute; height:100%; top:0; transition:filter .4s }
+.vista::before {
+  background: var(--sky) center / 100% 100% no-repeat;
+  width:max(108%,calc(169cqh - 1.69 * var(--footroom,0px)));
+  left:50%; transform:translate3d(calc(-50% + var(--pan, 0px)),0,0)
+}
+.vista::after { left:0; width:100%; background: var(--ground) center / 100% 100% no-repeat }
+.echo .vista::before { background-image: var(--echo) }
+.echo .vista::after { filter:brightness(.56) saturate(.65) }
+.echo #doorlight,.crossing #doorlight { opacity:0; animation:none }
 #curtain { background:radial-gradient(#80fce238,#7af9e490,#b4fbff); opacity:0 }
 #dust i { position:absolute; width:5px; height:5px; background:currentColor; box-shadow:0 0 7px currentColor }
 .shade { background:radial-gradient(ellipse 37% 34% at 4% 6%,#080a24cc,transparent 80%),linear-gradient(#07092359,transparent 19%,transparent 69%,#090a20a6 84%,#080a1afa); }
@@ -309,23 +320,25 @@ nav button[aria-current]::before { content:''; position:absolute; bottom:-4px; l
 kbd { font:600 12px Inter,sans-serif; display:inline-grid; place-items:center; min-width:25px; padding:0 6px; height:24px; background:#15172eaa; border:1px solid #969bb472; border-bottom-width:2px; border-radius:5px; color:#faf8ff }
 #phase kbd { font-size:11px; min-width:22px; height:22px; color:#cbcbe0; margin-left:3px }
 .thing, #hero, #familiar, .stone, .drop, .packet { display:grid; place-items:center; position:absolute; bottom:var(--floor); transform:translateX(-50%); -webkit-tap-highlight-color:transparent }
-.actor, .object { display:block; background-repeat:no-repeat; background-image:url(realm/cast.webp); height:100%; pointer-events:none; filter:drop-shadow(0 2px 2px #0a061f77) }
-.object { background-image:url(realm/objects.webp) }
+.actor, .object { display:block; background-repeat:no-repeat; background-image:url(pixel/cast.png); height:100%; pointer-events:none; filter:drop-shadow(0 2px 2px #0a061f77) }
+.object { background-image:url(pixel/objects.png) }
 #hero,#familiar { pointer-events:none }
-#hero { height:calc(19.9 * var(--unit)); z-index:2; transform:translateX(-50%) scaleX(var(--dir,1)) }
-#hero .actor { transform:translateX(-10%) }
+#hero { height:calc(17.9 * var(--unit)); z-index:2; transform:translateX(-50%) scaleX(var(--dir,1)) }
+#hero .actor { transform:translateX(-9%) }
 #hero:not(.air)::before, .thing:not(#gate)::before { content:''; width:92%; height:9%; border-radius:50%; background:#080824bf; filter:blur(3px); position:absolute; left:4%; bottom:-2% }
-#familiar { z-index:3; height:calc(5.25 * var(--unit)) }
-#familiar .object { animation:soar 2.8s ease-in-out infinite; filter:drop-shadow(0 0 6px #ffce68a6) }
-#friend { height:calc(20.4 * var(--unit)) }
+#hero:not(.air)::before { left:23%; width:55% }
+#familiar { z-index:3; height:calc(5.55 * var(--unit)) }
+#familiar .object { animation:soar 2.8s ease-in-out infinite; filter:drop-shadow(0 2px 2px #09182b77) }
+#friend { height:calc(18.35 * var(--unit)) }
 #friend .actor { transform:scaleX(-1) }
 #friend .object { height:47%; animation:soar 2.5s infinite }
 #friend.active .talk-icon { display:none }
-#chest { height:calc(9.4 * var(--unit)) }
+#chest { height:calc(8.75 * var(--unit)) }
+#chest.opened { height:calc(12.37 * var(--unit)) }
 #chest.unlocked { filter:drop-shadow(0 0 14px #ffce47) }
 #rune { height:calc(21.5 * var(--unit)); aspect-ratio:.51 }
 #rune .base { height:52%; position:absolute; bottom:0 }
-#rune .jewel { height:48%; position:absolute; bottom:58%; filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 0 10px #00fff1) drop-shadow(0 0 24px #00d6ffa1); animation:soar 3s infinite }
+#rune .jewel { height:48%; position:absolute; bottom:58%; filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 0 5px #61f6ef99); animation:soar 3s infinite }
 #rune::after { content:''; position:absolute; top:44%; width:105%; height:9%; background:radial-gradient(ellipse,#98fffeab,transparent 70%) }
 .thing:hover,.thing:focus-visible { filter:drop-shadow(0 0 8px #ffee9dce) brightness(1.15) }
 .quest,.talk-icon,.keyhole { display:grid; place-items:center; position:absolute; background:#16162cef; border:1px solid #ffdb85; box-shadow:0 0 0 2px #281839,0 3px 9px #080516a6; width:clamp(29px,4.7cqh,47px); aspect-ratio:1; color:var(--gold); pointer-events:auto }
@@ -336,7 +349,7 @@ kbd { font:600 12px Inter,sans-serif; display:inline-grid; place-items:center; m
 #gate { width:12%; height:34%; bottom:calc(var(--floor) + 3%) }
 .keyhole { top:45%; width:clamp(37px,6cqh,61px); border-radius:50%; border:1px solid #fddb89; background:#11112cef; box-shadow:0 0 0 4px #0c162dbd,0 2px 13px #09214d }
 #gate .quest { bottom:112% }
-#doorlight { position:absolute; left:var(--door); bottom:var(--floor); width:12%; height:37%; transform:translateX(-50%); background:radial-gradient(ellipse at 50% 70%,#82ffff52,transparent 70%); pointer-events:none; mix-blend-mode:screen; animation:gate 3s alternate infinite }
+#doorlight { position:absolute; left:var(--door); bottom:var(--floor); width:8%; height:27%; transform:translateX(-50%); background:radial-gradient(ellipse at 50% 70%,#82ffff38,transparent 70%); pointer-events:none; mix-blend-mode:screen; animation:gate 3s alternate infinite }
 .ready .keyhole { display:none }
 .ready #doorlight { box-shadow:0 0 40px #85fcec9c; border-radius:90% 90% 30% 30% }
 @keyframes mark { 0%,100% { translate:0 0 } 50% { translate:0 -5px } }
@@ -346,7 +359,7 @@ kbd { font:600 12px Inter,sans-serif; display:inline-grid; place-items:center; m
 #radio::before,#radio::after,#bridge::before { content:''; position:absolute; width:12px; aspect-ratio:1; transform:rotate(45deg); background:#f2d28a; box-shadow: inset 0 0 0 3px #18192c; border:1px solid #f3c475 }
 #radio::before,#bridge::before { left:-8px }
 #radio::after { right:-8px }
-.face { background:#22243e url(art/faces.webp) var(--pos,0% 0%) / 300% 200%; width:50px; aspect-ratio:1; border-radius:50%; flex:none }
+.face { background:#22243e url(pixel/faces.png) var(--pos,0% 0%) / 300% 200%; width:50px; aspect-ratio:1; border-radius:50%; flex:none }
 .portrait { border:1px solid #ffdd92; border-radius:50%; padding:3px; position:relative; flex:none; box-shadow: 0 0 15px #8450ce30 }
 #portrait { width:clamp(60px,9.5cqh,98px); box-shadow:inset 0 0 0 1px #b89a5e }
 .speech { flex:1 }
@@ -372,14 +385,14 @@ kbd { font:600 12px Inter,sans-serif; display:inline-grid; place-items:center; m
 .touch { display:none }
 #path-count { display:none }
 .echo #path-count { position:absolute; top:13cqh; right:var(--edge); display:block; color:#fff3cc; font-size:14px; text-shadow:0 2px 4px #080827 }
-.echo .vista { filter:hue-rotate(-45deg) brightness(.59) saturate(.9) }
 .echo #scenery, .crossing #scenery, .crossing #phase, .crossing #radio,.crossing #controls,.echo #loot,.crossing #loot { display:none }
 .crossing .vista { filter:brightness(.6) saturate(.9) }
-.stone { height:clamp(17px,3.4cqh,34px); transform:translate(-50%,100%); width:11%; border:2px solid #6fffe0; border-radius:6px 6px 14px 14px; border-top:4px solid #b6fff8; box-shadow:0 0 17px #21f3ffa8,inset 0 0 8px #39ffd6a8, 0 3px 0 #131335; background:repeating-linear-gradient(60deg,#1e6172,#242857 12px,#194664 13px,#34848d 23px) }
-.stone::after { content:''; position:absolute; width:10px; aspect-ratio:1; transform:rotate(45deg); bottom:-8px; border:2px solid #61d7df; background:#292350 }
+.stone { transform:translate(-50%,100%); width:11%; aspect-ratio:72/27; background:url(pixel/ledge.png) center top / 100% 100% no-repeat; filter:drop-shadow(0 3px 3px #060d1f66) }
+.crossing .stone::before { content:''; position:absolute; left:-7%; top:calc(100% - 2px); width:114%; aspect-ratio:72/27; background:url(pixel/ledge.png) center / contain no-repeat }
+.echo .stone:focus-visible { outline:2px solid #ffe18b; outline-offset:3px }
 .stone .object { position:absolute; bottom:calc(100% + 1cqh); height:calc(10 * var(--unit)); animation:soar 2.5s infinite; filter:drop-shadow(0 0 8px #fbad35b8) }
-.stone:hover { filter:brightness(1.3) }
-.crossing .stone { height:6cqh; max-width:8%; background:linear-gradient(#303757,#1b1a3a); border-color:#aaaacf; box-shadow:0 5px 0 #111127 }
+.stone:hover { filter:brightness(1.25) }
+.crossing .stone { aspect-ratio:auto; height:6cqh; max-width:8%; background:#17243b; border:2px solid #8d9c9d; border-radius:4px; box-shadow:inset 0 0 0 2px #0d1729 }
 .crossing .stone b { font:bold clamp(20px,3.4cqh,36px)/1 Lora; color:white }
 .crossing .stone.lit { background:linear-gradient(#ffe8a5,#e6a84c); border-color:#fff0b9; box-shadow:0 0 25px #f5af49 }
 .stone.lit b { color:#562810 }
@@ -416,7 +429,7 @@ dialog .scene { background-size:cover; background-position:50% 47%; border-radiu
 .workbench { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#555471 transparent }
 #forge { --aqua:#72eede }
 #forge .bar svg { color:var(--gold) }
-.forge-core { position:relative; display:flex; align-items:center; justify-content:center; gap:23px; padding:21px 10px; background:linear-gradient(#0c0c27ca,#101228c2),url(realm/3.webp) 50% 34% / cover; margin:0 5px }
+.forge-core { position:relative; display:flex; align-items:center; justify-content:center; gap:23px; padding:21px 10px; background:linear-gradient(#0c0c27ca,#101228c2),url(pixel/ground-3.png) 50% 40% / cover,url(pixel/sky-3.png) 50% 40% / cover; margin:0 5px }
 #core { width:100px; flex:none; height:105px; border-radius:30px; touch-action:none }
 .forge-core strong { font-size:21px; display:flex; align-items:center; gap:7px }
 .forge-core strong span { font:700 30px var(--heading) }
@@ -494,7 +507,7 @@ dialog .scene { background-size:cover; background-position:50% 47%; border-radiu
   #phase svg { width:16px; height:16px }
   .echo #path-count { font-size:12px; top:71px; right:6vw }
   .vista { mask-image:linear-gradient(black 85%,transparent) }
-  #camera { --footroom:max(0px,calc(350px + env(safe-area-inset-bottom) - 36cqh)); height:calc((100% - var(--footroom)) * var(--rise, 1)); width:clamp(100%,calc(133cqh - 1.33 * var(--footroom)),223cqw); --unit:min(1cqh,1.57cqw) }
+  #camera { --footroom:max(0px,calc(350px + env(safe-area-inset-bottom) - 36cqh)); height:calc(100% - var(--footroom)); width:clamp(100%,calc(133cqh - 1.33 * var(--footroom)),223cqw); --unit:min(1cqh,1.57cqw) }
   .shade { background:radial-gradient(ellipse 70% 26% at 7% 5%,#090d32aa,transparent),linear-gradient(#1111294d,transparent 32%,transparent 60%,#08091b88 78%,#08091b 96%) }
   #radio { bottom:max(78px,calc(62px + env(safe-area-inset-bottom))); width:91%; border-radius:12px; padding:14px 17px 16px; gap:9px 14px; display:grid; grid-template-columns:auto 1fr }
   #radio .channel { margin-bottom:3px; gap:4px; justify-content:space-between }
@@ -585,7 +598,7 @@ dialog .scene { background-size:cover; background-position:50% 47%; border-radiu
   .runes [data-letter] { min-height:38px; font-size:18px; width:37px }
   #bridge .close { display:grid; position:static }
   .echo #path-count { top:60px }
-  #camera { height:calc(var(--rise, 1) * 100%); width:100% }
+  #camera { --footroom:0px; height:100%; width:100% }
 }
 #detail .seal-banner { padding:18px; border:1px solid #686588; border-radius:10px; background-size:cover; background-position:center; margin-bottom:14px }
 #detail .seal-banner small { color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:.13em; margin-bottom:6px }
@@ -605,7 +618,7 @@ details[open] details:not([open]) summary::after { content:'+' }
 .experiment { display:flex; gap:12px; padding:13px var(--gutter); align-items:center; font-size:14px; color:var(--gold); background:#ffffff07; border-block:1px solid #ebbc672e; width:100% }
 .experiment svg:last-child { margin-left:auto }
 .experiment:hover { background:#ebbc6715 }
-.dispatch-banner { background-image:linear-gradient(90deg,#110f2de0,#100e2e37),url(realm/0.webp) }
+.dispatch-banner { background-image:linear-gradient(90deg,#110f2de0,#100e2e37),url(pixel/ground-0.png),url(pixel/sky-0.png) }
 .wire { height:2px; width:94%; margin:26px 0 10px; background:linear-gradient(90deg,#f9d087,#39e8ec) }
 .wire .gem { transform:translateY(-9px); position:relative; filter:drop-shadow(0 0 6px #ffbd45) }
 .sent .gem { animation:travel .63s ease-in-out forwards }

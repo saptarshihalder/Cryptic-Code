@@ -25,7 +25,7 @@
   const sprite = i => '<i class="item" style="--pos:' + pos(i, 4, 3) + '"></i>'
   const facePos = i => pos(i === 6 ? 0 : i, 3, 2)
   const face = i => '<div class="face" style="--pos:' + facePos(i) + '"></div>'
-  const hero = i => '<div class="scene" style="background-image:url(relay/realm/' + i + '.webp)"></div>'
+  const hero = i => '<div class="scene" style="background-image:url(relay/pixel/ground-' + i + '.png),url(relay/pixel/sky-' + i + '.png)"></div>'
   let view = 'play', quantity = 1, currentArea = -1
   let toastTimer, autoHold, lastSave = 0
   const rows = []

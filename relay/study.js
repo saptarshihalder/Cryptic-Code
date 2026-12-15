@@ -209,7 +209,7 @@ window.createStudy = ({ state, detail, icon, show, submit, tickKey }) => {
   function design(task,index) {
     const a=task.answer
     const controls=inputs(a)
-    return '<div class="seal-banner" style="background-image:linear-gradient(90deg,#0a0b21f7,#0a0b2120),url(relay/realm/'+index+'.webp)">'+
+    return '<div class="seal-banner" style="background-image:linear-gradient(90deg,#0a0b21f7,#0a0b2120),url(relay/pixel/ground-'+index+'.png),url(relay/pixel/sky-'+index+'.png)">'+
       '<small>Gate lock '+(index+1)+' / 7</small><h3>'+Seals.titles[index]+'</h3></div>'+
       '<div class="signal">'+esc(task.signal)+'</div><p class="question">'+esc(task.prompt)+'</p>'+
       '<div class="construction">'+a.labels.map((l,i)=>'<label>'+l+'<input data-value="'+i+'" inputmode="numeric" autocomplete="off" placeholder="?" maxlength="5"></label>').join('')+
