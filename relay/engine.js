@@ -25,17 +25,18 @@ globalThis.Relay = (() => {
     const picks = []
     for (const pick of Array.isArray(saved.picks) ? saved.picks : []) {
       if (picks.length === goals.length - 1 || (pick !== 0 && pick !== 1)) break
-      if (!School.complete(study, picks.length)) break
+      if (!School.cleared(study, picks.length)) break
       picks.push(pick)
     }
     const history = endings.filter(key => Array.isArray(saved.history) && saved.history.includes(key))
-    const ending = picks.length === 6 && School.complete(study, 6) && history.includes(saved.ending) ? saved.ending : ''
+    const ending = picks.length === 6 && School.cleared(study, 6) && history.includes(saved.ending) ? saved.ending : ''
     const levels = products.map((item, i) => (item.district || 1) <= picks.length + 1 ? count(saved.levels?.[i], cap) : 0)
     return {
       balance: bounded(saved.balance), earned: bounded(saved.earned), power: bounded(saved.power),
       automated: saved.automated === true || levels.some((v, i) => v && products[i].idle),
       solved: count(saved.solved), gems: count(saved.gems, 10000),
-      study, levels, picks, ending, history, loops: count(saved.loops, 999),
+      shards: count(saved.shards, 7), opened: saved.opened === true && saved.shards === 7,
+      caches: count(saved.caches, 127), study, levels, picks, ending, history, loops: count(saved.loops, 999),
       taps: count(saved.taps), bursts: count(saved.bursts), packets: count(saved.packets),
       buys: count(saved.buys), furthest: Math.max(count(saved.furthest, 6), picks.length),
       charge: count(saved.charge, chargeTime - 1), until: count(saved.until, now + burstTime),
@@ -123,7 +124,24 @@ globalThis.Relay = (() => {
     return true
   }
 
-  const ready = s => !s.ending && s.power >= goals[s.picks.length] && School.complete(s.study, s.picks.length)
+  function recover(s, index) {
+    if (![0,1,2].includes(index) || s.shards & (1 << index)) return 0
+    s.shards |= 1 << index
+    const amount = Math.ceil(goals[s.picks.length] / 6)
+    earn(s, amount)
+    return amount
+  }
+
+  function open(s) {
+    if (s.shards !== 7 || s.opened) return 0
+    s.opened = true
+    s.caches |= 1 << s.picks.length
+    const amount = Math.ceil(goals[s.picks.length] / 2)
+    earn(s, amount)
+    return amount
+  }
+
+  const ready = s => !s.ending && s.opened && School.complete(s.study, s.picks.length)
 
   function study(s, response) {
     const district = s.picks.length
@@ -147,6 +165,8 @@ globalThis.Relay = (() => {
       s.picks.push(choice)
       s.furthest = Math.max(s.furthest, s.picks.length)
       s.power = 0
+      s.opened = false
+      s.shards = 0
     }
     return true
   }
@@ -156,11 +176,11 @@ globalThis.Relay = (() => {
     School.replay(s.study)
     Object.assign(s, {
       levels: products.map(() => 0), power: 0, balance: 0, picks: [], ending: '',
-      gems: 0, solved: 0, until: 0, charge: 0, time: now, loops: Math.min(s.loops + 1, 999)
+      shards: 0, opened: false, gems: 0, solved: 0, until: 0, charge: 0, time: now, loops: Math.min(s.loops + 1, 999)
     })
     return true
   }
 
   return { products, goals, endings, cap, chargeTime, burstTime, offlineLimit,
-    load, rates, tick, tap, collect, catchPacket, quote, buy, ready, canWitness, decide, restart, study }
+    load, rates, tick, tap, collect, open, recover, catchPacket, quote, buy, ready, canWitness, decide, restart, study }
 })()
