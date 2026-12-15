@@ -92,13 +92,6 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), delay)
   }
 
-  function soundLabel() {
-    const el = $('#sound')
-    el.innerHTML = icon(state.sound ? 'volume-2' : 'volume-x')
-    el.title = state.sound ? 'Mute sound' : 'Enable sound'
-    el.setAttribute('aria-pressed', state.sound)
-  }
-
   function updateArea() {
     const district = state.picks.length
     currentArea = district
@@ -263,14 +256,6 @@
       updateShop()
     }
   })
-  $('#sound').onclick = () => {
-    state.sound = !state.sound
-    effects.prime()
-    effects.chime([523,784])
-    soundLabel()
-    save()
-  }
-
   const headings = {
     experiment: ['radio', 'Test the relay'], gate: ['lock-keyhole', 'Gate seals'], chest: ['key-round', 'The memory chest'], relic: ['sparkles', 'Memory restored'],
     friend: ['message-circle-more', 'A familiar voice'], course: ['book-open', 'Codex'], lesson: ['graduation-cap', 'Cipher lab'],
@@ -330,7 +315,9 @@
   function settings() {
     const option = (key, name) => '<button class="setting" data-toggle="' + key + '" role="switch" aria-checked="' +
       state[key] + '">' + name + '<i></i></button>'
-    return option('sound', 'Sound effects') + option('motion', 'Animation') +
+    const link = (name, symbol, label) => '<button class="menu-row" data-view="' + name + '">' + icon(symbol) + ' ' + label + '</button>'
+    return link('journal', 'scroll-text', 'Journal') + link('achievements', 'trophy', 'Achievements') +
+      link('echo', 'moon-star', 'Echo sight') + option('sound', 'Sound effects') + option('motion', 'Animation') +
       (matchMedia('(prefers-reduced-motion: reduce)').matches ? '<p>Your device has reduced motion on.</p>' : '') +
       '<h3>Crystal color</h3><div class="swatches">' + skins.map(([name, , tint, rule, unlocked], i) => {
         const open = unlocked(state)
@@ -513,7 +500,6 @@
       if (confirm === 'reset') {
         Object.assign(state, game.load(null, now))
         currentArea = -1
-        soundLabel()
         effects.refresh()
       } else if (!game.restart(state, now)) return
       shop.scrollTop = 0
@@ -525,7 +511,6 @@
     } else if (toggle) {
       state[toggle] = !state[toggle]
       btn.setAttribute('aria-checked', state[toggle])
-      soundLabel()
       effects.prime()
       effects.chime([523,784])
       effects.refresh()
@@ -575,7 +560,6 @@
   window.addEventListener('pagehide', suspend)
   window.addEventListener('pageshow', e => { if (e.persisted) wake() })
   buildShop()
-  soundLabel()
   saveLabel()
   wake()
   setInterval(() => {

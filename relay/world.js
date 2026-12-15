@@ -4,13 +4,13 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
   const hero = $('hero'), familiar = $('familiar'), steps = $('steps'), loot = $('loot')
   const vista = camera.querySelector('.vista')
   const cast = [
-    [0,0,60,59],[60,0,60,59],[120,0,60,59],[180,0,60,59],
-    [0,64,60,59],[60,64,60,59],[120,64,60,59],[180,64,60,59],
-    [8,128,43,61],[68,128,43,61],[128,128,43,61],[188,128,43,62]
+    [0,15,60,44],[60,15,60,44],[120,15,60,44],[180,15,60,44],
+    [0,79,60,44],[60,79,60,44],[120,79,60,44],[180,79,60,44],
+    [8,143,43,46],[68,143,43,46],[128,143,43,46],[188,143,43,46]
   ]
   const props = [
-    [6,16,37,29],[54,4,37,41],[99,6,43,31],
-    [7,54,35,39],[62,56,21,35],[101,58,39,35]
+    [8,22,32,23],[56,16,32,29],[108,11,25,20],
+    [8,68,33,25],[62,56,21,35],[101,58,39,35],[108,36,25,20]
   ]
   const memories = [
     ['A tram bell at midnight.', 'Two tickets. Only one passenger.', 'A child’s voice. “Mum? Wait!”'],
@@ -31,7 +31,7 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
     'One gate left. Get this message through safely.'
   ]
   const relic = ['Tram ticket','Copper coil','Court seal','Query log','Witness lamp','Voice reel','Dispatch key']
-  const locations = { chest: .115, rune: .505, friend: .69, gate: 564 / 640 }
+  const locations = { chest: 71 / 640, rune: 325 / 640, friend: 422 / 640, gate: 567 / 640 }
   const layouts = [
     [[.25,.115],[.42,.236],[.59,.355],[.74,.204],[.86,.09]],
     [[.16,.14],[.32,.28],[.47,.16],[.63,.27],[.79,.38]],
@@ -49,9 +49,9 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
   const pct = x => (100*x)+'%'
   const chime = notes => { effects.prime(); effects.chime(notes) }
   let area = -1, echo = false, actor = -1, target, crossing, objective, nextLoot, size, speech
-  let x = .305, y = 0, facing = 1, vy = 0, grounded = true, standing = -1
+  let x = 0, y = 0, facing = 1, vy = 0, grounded = true, standing = -1
   let walk = 0, elapsed = 0, last = 0, glide, grace = 0, platforms = [], first = true
-  let lastPan
+  let lastPan, wings
   const keys = new Set()
 
   function sprite(el, frame, object=false) {
@@ -63,7 +63,6 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
     el.style.backgroundPosition = pct(sx/(width-w))+' '+pct(sy/(height-h))
   }
 
-  sprite($('familiar').firstElementChild,2,true)
   sprite($('rune').firstElementChild,3,true)
   sprite($('rune').children[1],4,true)
   for (const key of Object.keys(locations)) {
@@ -100,14 +99,14 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
     }
     first = false
     clearMotion()
-    x = .305
+    x = stage.offsetWidth < stage.offsetHeight ? .4 : .44
     facing = 1
     echo = false
     crossing = null
     $('bridge')?.remove()
     stage.classList.remove('echo','crossing')
     stage.style.setProperty('--door',pct(locations.gate))
-    stage.style.setProperty('--floor',pct(1 - 242 / 336))
+    stage.style.setProperty('--floor',pct(1 - 235 / 336))
     for (const layer of ['sky', 'echo', 'ground']) {
       const url = new URL('./relay/pixel/' + layer + '-' + i + '.png', document.baseURI)
       vista.style.setProperty('--' + layer, 'url("' + url.href + '")')
@@ -115,6 +114,7 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
     for(const [id,v] of Object.entries(locations)) $(id).style.left=pct(v)
     const friend=$('friend').firstElementChild
     friend.className=faceIndex[i]===-1?'object':'actor'
+    friend.classList.toggle('operator', faceIndex[i]===0)
     if (faceIndex[i]===-1) sprite(friend,2,true)
     else sprite(friend,faceIndex[i])
     $('friend').setAttribute('aria-label','Talk to '+cairnStory[i].speaker)
@@ -182,6 +182,7 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
       setLine(person,message,lab?'Take trial':final?'Continue':start?'Inspect crystal':'Decode',
         lab ? (next.part+1)+' / 4':final ? (s.study.final+1)+' / 14':'',()=>visit(marker))
     }
+    $('phase').hidden = area === 0 && !echo && start && !s.shards && marker !== 'phase'
     const badge=document.querySelector('.quest')
     badge.hidden = !marker||marker==='phase'
     if(!badge.hidden && $(marker)!==badge.parentElement) $(marker).append(badge)
@@ -191,7 +192,6 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
   function sync() {
     const ready = Relay.ready(s)||!!s.ending
     stage.classList.toggle('ready',ready)
-    $('gate').querySelector('.keyhole').innerHTML=icon(ready?'lock-keyhole-open':'lock-keyhole')
     sprite($('chest').firstElementChild,s.opened?1:0,true)
     $('chest').classList.toggle('opened',s.opened)
     $('chest').classList.toggle('unlocked',s.shards===7&&!s.opened)
@@ -383,9 +383,9 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
   function draw(force=false){
     if(!size||area<0)return
     const width=size.width
-    const offset=clamp(x*width-size.screen*(crossing ? .39 : .298),0,width-size.screen)
+    const offset=clamp(x*width-size.screen*(crossing ? .39 : .266),0,width-size.screen)
     camera.style.transform='translate3d('+(-Math.round(offset))+'px,0,0)'
-    const pan = reduced() ? 0 : Math.round((x - .5) * width * .073)
+    const pan = reduced() ? 0 : Math.round((x - .44) * width * .046)
     if (pan !== lastPan) {
       vista.style.setProperty('--pan', pan + 'px')
       lastPan = pan
@@ -399,7 +399,12 @@ window.createWorld = ({ state: s, show, effects, save, toast, icon, update, subm
     hero.style.bottom='calc(var(--floor) + '+pct(y)+')'
     hero.style.setProperty('--dir',facing)
     hero.classList.toggle('air',!grounded)
-    const buddy=x-facing*Math.min(.066, size.height*.13/width)
+    const wingFrame = reduced() || elapsed % .52 < .33 ? 2 : 6
+    if(wings !== wingFrame) {
+      sprite(familiar.firstElementChild, wingFrame, true)
+      wings = wingFrame
+    }
+    const buddy=x-facing*Math.min(.063, size.height*.104/width)
     familiar.style.left=pct(clamp(buddy,.025,.975))
     familiar.style.bottom='calc(var(--floor) + '+pct(y*.82)+' + var(--buddy))'
   }

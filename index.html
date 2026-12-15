@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d101e">
+  <meta name="theme-color" content="#1c213f">
   <meta name="description" content="A playable cryptography adventure. Walk between two worlds, follow hidden memories and uncover the truth behind Brine Gate.">
   <title>Cryptic Code</title>
   <link rel="icon" href="./relay/mark.svg">
@@ -43,19 +43,18 @@
     </nav>
     <div class="tools">
       <button class="balance" title="Bits · Visit workshop" data-view="workshop"><i class="crystal"></i><b id="bits">0</b><span>bits</span></button>
-      <button id="sound" aria-label="Sound" title="Sound"><i data-icon="volume-2"></i></button>
       <button data-view="settings" title="Settings" aria-label="Settings"><i data-icon="settings"></i></button>
     </div>
   </header>
   <main class="stage" aria-label="Adventure">
     <div id="camera">
-      <div class="vista"></div>
+      <div class="vista" aria-hidden="true"><i></i><i></i><i></i></div>
       <div id="doorlight"></div>
       <div id="scenery">
         <button type="button" class="thing" id="chest" aria-label="Open treasure chest"><i class="object"></i></button>
         <button type="button" class="thing" id="rune" aria-label="Inspect crystal"><i class="object base"></i><i class="object jewel"></i><span class="quest"><b>!</b></span></button>
-        <button type="button" class="thing" id="friend" aria-label="Talk"><i class="actor"></i><i class="talk-icon"><i data-icon="message-circle-more"></i></i></button>
-        <button type="button" class="thing" id="gate" aria-label="Inspect the gate"><i class="keyhole"><i data-icon="lock-keyhole"></i></i></button>
+        <button type="button" class="thing" id="friend" aria-label="Talk"><i class="actor"></i><i class="talk-icon" aria-hidden="true"></i></button>
+        <button type="button" class="thing" id="gate" aria-label="Inspect the gate"><i class="keyhole" aria-hidden="true"></i></button>
       </div>
       <div id="steps"></div>
       <div id="hero" aria-hidden="true"><i class="actor"></i></div>
@@ -84,10 +83,8 @@
       <button id="answer" class="primary"></button>
     </section>
     <div id="controls">
-      <button data-view="journal" class="round" aria-label="Journal" title="Journal"><i data-icon="scroll-text"></i></button>
       <div class="hints">
         <span><kbd>A</kbd><kbd>D</kbd>Move</span><span><kbd>Space</kbd>Jump</span><span><kbd>E</kbd>Interact</span>
-        <span><i data-icon="mouse-pointer-2"></i>Click to move</span>
       </div>
       <div class="touch">
         <button data-move="left" aria-label="Move left"><i data-icon="arrow-left"></i></button>
@@ -95,7 +92,6 @@
         <button data-move="jump" aria-label="Jump"><i data-icon="arrow-up"></i></button>
         <button data-move="act" aria-label="Interact"><i data-icon="sparkles"></i></button>
       </div>
-      <button data-view="achievements" class="round" aria-label="Achievements" title="Achievements"><i data-icon="trophy"></i></button>
     </div>
     <div id="curtain"></div>
     <noscript>Turn on JavaScript to play Cryptic Code.</noscript>
